@@ -1,0 +1,62 @@
+0 verbose cli C:\node.exe C:\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.12.1
+2 info using node@v25.9.0
+3 silly config load:file:C:\node_modules\npm\npmrc
+4 silly config load:file:C:\Users\miran\Desktop\loophole-app\.npmrc
+5 silly config load:file:C:\Users\miran\.npmrc
+6 silly config load:file:C:\Users\miran\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm install motion canvas-confetti @types/canvas-confetti
+8 verbose argv "install" "motion" "canvas-confetti" "@types/canvas-confetti" "--cache" ".npm-cache" "--fetch-retries" "0"
+9 verbose logfile logs-max:10 dir:C:\Users\miran\Desktop\loophole-app\.npm-cache\_logs\2026-12-08T18_58_24_752Z-
+10 verbose logfile C:\Users\miran\Desktop\loophole-app\.npm-cache\_logs\2026-12-08T18_58_24_752Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4496293888 maxSize:1124073472 maxEntrySize:562036736
+13 silly idealTree buildDeps
+14 silly fetch manifest motion@*
+15 silly packumentCache full:https://registry.npmjs.org/motion cache-miss
+16 http fetch GET https://registry.npmjs.org/motion attempt 1 failed with EACCES
+17 silly fetch manifest canvas-confetti@*
+18 silly packumentCache full:https://registry.npmjs.org/canvas-confetti cache-miss
+19 http fetch GET https://registry.npmjs.org/canvas-confetti attempt 1 failed with EACCES
+20 silly fetch manifest @types/canvas-confetti@*
+21 silly packumentCache full:https://registry.npmjs.org/@types%2fcanvas-confetti cache-miss
+22 http fetch GET https://registry.npmjs.org/@types%2fcanvas-confetti attempt 1 failed with EACCES
+23 silly placeDep ROOT @types/canvas-confetti@ OK for: loophole-app@1.0.0 want: *
+24 silly placeDep ROOT canvas-confetti@ OK for: loophole-app@1.0.0 want: *
+25 silly placeDep ROOT motion@ OK for: loophole-app@1.0.0 want: *
+26 verbose type system
+27 verbose stack FetchError: request to https://registry.npmjs.org/@types%2fcanvas-confetti failed, reason: 
+27 verbose stack     at ClientRequest.<anonymous> (C:\node_modules\npm\node_modules\minipass-fetch\lib\index.js:130:14)
+27 verbose stack     at ClientRequest.emit (node:events:509:20)
+27 verbose stack     at emitErrorEvent (node:_http_client:109:11)
+27 verbose stack     at _destroy (node:_http_client:993:9)
+27 verbose stack     at onSocketNT (node:_http_client:1013:5)
+27 verbose stack     at process.processTicksAndRejections (node:internal/process/task_queues:91:21)
+28 error code EACCES
+29 error errno EACCES
+30 error FetchError: request to https://registry.npmjs.org/@types%2fcanvas-confetti failed, reason: 
+30 error     at ClientRequest.<anonymous> (C:\node_modules\npm\node_modules\minipass-fetch\lib\index.js:130:14)
+30 error     at ClientRequest.emit (node:events:509:20)
+30 error     at emitErrorEvent (node:_http_client:109:11)
+30 error     at _destroy (node:_http_client:993:9)
+30 error     at onSocketNT (node:_http_client:1013:5)
+30 error     at process.processTicksAndRejections (node:internal/process/task_queues:91:21) {
+30 error   code: 'EACCES',
+30 error   errno: 'EACCES',
+30 error   type: 'system',
+30 error   requiredBy: '.'
+30 error }
+31 error
+31 error The operation was rejected by your operating system.
+31 error It's possible that the file was already in use (by a text editor or antivirus), or that you lack permissions to access it.
+31 error
+31 error If you believe this might be a permissions issue, please double-check the permissions of the file and its containing directories, or try running the command again as root/Administrator.
+32 silly unfinished npm timer reify 1796756307026
+33 silly unfinished npm timer reify:loadTrees 1796756307036
+34 verbose cwd C:\Users\miran\Desktop\loophole-app
+35 verbose os Windows_NT 10.0.26300
+36 verbose node v25.9.0
+37 verbose npm  v11.12.1
+38 verbose exit 1
+39 verbose code 1
+40 error A complete log of this run can be found in: C:\Users\miran\Desktop\loophole-app\.npm-cache\_logs\2026-12-08T18_58_24_752Z-debug-0.log

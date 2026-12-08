@@ -1,0 +1,46 @@
+0 verbose cli C:\node.exe C:\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.12.1
+2 info using node@v25.9.0
+3 silly config load:file:C:\node_modules\npm\npmrc
+4 silly config load:file:C:\Users\miran\Desktop\loophole-app\.npmrc
+5 silly config load:file:C:\Users\miran\.npmrc
+6 silly config load:file:C:\Users\miran\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm pack @electric-sql/pglite
+8 verbose argv "pack" "@electric-sql/pglite" "--cache" ".npm-cache" "--pack-destination" "C:\\Users\\miran\\AppData\\Local\\Temp\\loophole-phase2-867f07b709f44cfd99eacd957ad4f5bc" "--fetch-retries" "0" "--loglevel" "silent"
+9 verbose logfile logs-max:10 dir:C:\Users\miran\Desktop\loophole-app\.npm-cache\_logs\2026-12-08T17_53_17_028Z-
+10 verbose logfile C:\Users\miran\Desktop\loophole-app\.npm-cache\_logs\2026-12-08T17_53_17_028Z-debug-0.log
+11 silly logfile done cleaning log files
+12 http fetch GET https://registry.npmjs.org/@electric-sql%2fpglite attempt 1 failed with EACCES
+13 verbose type system
+14 verbose stack FetchError: request to https://registry.npmjs.org/@electric-sql%2fpglite failed, reason: 
+14 verbose stack     at ClientRequest.<anonymous> (C:\node_modules\npm\node_modules\minipass-fetch\lib\index.js:130:14)
+14 verbose stack     at ClientRequest.emit (node:events:509:20)
+14 verbose stack     at emitErrorEvent (node:_http_client:109:11)
+14 verbose stack     at _destroy (node:_http_client:993:9)
+14 verbose stack     at onSocketNT (node:_http_client:1013:5)
+14 verbose stack     at process.processTicksAndRejections (node:internal/process/task_queues:91:21)
+15 error code EACCES
+16 error errno EACCES
+17 error FetchError: request to https://registry.npmjs.org/@electric-sql%2fpglite failed, reason: 
+17 error     at ClientRequest.<anonymous> (C:\node_modules\npm\node_modules\minipass-fetch\lib\index.js:130:14)
+17 error     at ClientRequest.emit (node:events:509:20)
+17 error     at emitErrorEvent (node:_http_client:109:11)
+17 error     at _destroy (node:_http_client:993:9)
+17 error     at onSocketNT (node:_http_client:1013:5)
+17 error     at process.processTicksAndRejections (node:internal/process/task_queues:91:21) {
+17 error   code: 'EACCES',
+17 error   errno: 'EACCES',
+17 error   type: 'system'
+17 error }
+18 error
+18 error The operation was rejected by your operating system.
+18 error It's possible that the file was already in use (by a text editor or antivirus), or that you lack permissions to access it.
+18 error
+18 error If you believe this might be a permissions issue, please double-check the permissions of the file and its containing directories, or try running the command again as root/Administrator.
+19 verbose cwd C:\Users\miran\Desktop\loophole-app
+20 verbose os Windows_NT 10.0.26300
+21 verbose node v25.9.0
+22 verbose npm  v11.12.1
+23 verbose exit 1
+24 verbose code 1
+25 error A complete log of this run can be found in: C:\Users\miran\Desktop\loophole-app\.npm-cache\_logs\2026-12-08T17_53_17_028Z-debug-0.log

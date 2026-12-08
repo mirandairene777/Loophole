@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusQueue · Live demo</title>
+<link rel="stylesheet" href="./showcase.css">
+<main>
+  <header><strong>◈ CampusQueue</strong><span>Student services</span></header>
+  <section>
+    <small>CAMPUS SERVICES</small>
+    <h1>Get in line from anywhere.</h1>
+    <div class="tiles">
+      <div class="tile">Now serving<strong>A-012</strong></div>
+      <div class="tile">Waiting<strong id="waiting">8</strong></div>
+      <div class="tile">Estimated wait<strong>12 min</strong></div>
+    </div>
+    <form>
+      <select name="office" aria-label="Office"><option>Registrar</option><option>Cashier</option><option>Student Affairs</option></select>
+      <button>Take a ticket</button>
+    </form>
+    <output aria-live="polite"></output>
+  </section>
+</main>
+<script>
+  const form = document.querySelector("form");
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const office = new FormData(form).get("office");
+    document.querySelector("output").textContent = office + " ticket A-021 reserved for this visit.";
+    document.querySelector("#waiting").textContent = "9";
+    form.querySelector("button").disabled = true;
+  });
+</script>
+</html>

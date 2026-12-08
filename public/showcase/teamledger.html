@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeamLedger · Live demo</title>
+<link rel="stylesheet" href="./showcase.css">
+<body class="ledger">
+<main>
+  <header><strong>▤ TeamLedger</strong><span>Project workspace</span></header>
+  <section>
+    <small>PROJECT FINANCES</small>
+    <h1>Expense overview</h1>
+    <div class="tiles">
+      <div class="tile">Approved expenses<strong>₱4,800</strong></div>
+      <div class="tile">Pending review<strong id="pending">₱950</strong></div>
+      <div class="tile">Reimbursed<strong>₱2,500</strong></div>
+    </div>
+    <form>
+      <input name="expense" aria-label="Expense name" placeholder="Expense name" required>
+      <input name="amount" aria-label="Amount in pesos" type="number" min="1" max="1000000" placeholder="Amount (₱)" required>
+      <button>Add expense</button>
+    </form>
+    <output aria-live="polite"></output>
+  </section>
+</main>
+<script>
+  const form = document.querySelector("form");
+  const pesos = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 0 });
+  let pending = 950;
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const values = new FormData(form);
+    pending += Number(values.get("amount"));
+    document.querySelector("#pending").textContent = pesos.format(pending);
+    document.querySelector("output").textContent = values.get("expense") + " added for review.";
+    form.reset();
+  });
+</script>
+</body>
+</html>

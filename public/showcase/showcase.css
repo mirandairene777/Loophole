@@ -1,0 +1,18 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #e7eee5; color: #172d27; font: 16px system-ui, sans-serif; }
+body.ledger { background: #e9eafa; color: #29274e; }
+main { margin: 4vw auto; max-width: 1050px; width: 88%; overflow: hidden; min-height: 420px; background: white; border-radius: 16px; box-shadow: 0 20px 55px #18252a22; }
+header { padding: 20px 30px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; background: #18382e; color: white; }
+.ledger header { background: #383260; }
+section { padding: 25px 30px; }
+h1 { margin: 6px 0 18px; font-size: clamp(28px, 5vw, 48px); letter-spacing: -.06em; }
+small { font-weight: 700; letter-spacing: .08em; }
+.tiles { display: flex; gap: 12px; flex-wrap: wrap; }
+.tile { flex: 1 0 130px; padding: 15px; border-radius: 10px; background: #ebf5ed; }
+.ledger .tile { background: #f0effa; }
+.tile strong { display: block; margin-top: 5px; font-size: 29px; }
+form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 19px; }
+button, input, select { font: inherit; padding: 8px 12px; border: 1px solid #8b9b95; border-radius: 7px; }
+button { background: #18382e; color: white; cursor: pointer; }
+.ledger button { background: #383260; }
+output { display: block; margin-top: 12px; }

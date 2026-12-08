@@ -1,0 +1,622 @@
+0 verbose cli C:\node.exe C:\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.12.1
+2 info using node@v25.9.0
+3 silly config load:file:C:\node_modules\npm\npmrc
+4 silly config load:file:C:\Users\miran\Desktop\loophole-app\.npmrc
+5 silly config load:file:C:\Users\miran\.npmrc
+6 silly config load:file:C:\Users\miran\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm install typescript @types/node @types/react @types/react-dom tailwindcss @tailwindcss/postcss
+8 verbose argv "install" "--save-dev" "typescript" "@types/node" "@types/react" "@types/react-dom" "tailwindcss" "@tailwindcss/postcss" "--cache" ".npm-cache" "--fetch-retries" "0"
+9 verbose logfile logs-max:10 dir:C:\Users\miran\Desktop\loophole-app\.npm-cache\_logs\2026-12-08T10_20_00_456Z-
+10 verbose logfile C:\Users\miran\Desktop\loophole-app\.npm-cache\_logs\2026-12-08T10_20_00_456Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4496293888 maxSize:1124073472 maxEntrySize:562036736
+13 silly idealTree buildDeps
+14 silly fetch manifest typescript@*
+15 silly packumentCache full:https://registry.npmjs.org/typescript cache-miss
+16 http fetch GET 200 https://registry.npmjs.org/typescript 576ms (cache miss)
+17 silly packumentCache full:https://registry.npmjs.org/typescript set size:undefined disposed:false
+18 silly fetch manifest @types/node@*
+19 silly packumentCache full:https://registry.npmjs.org/@types%2fnode cache-miss
+20 http fetch GET 200 https://registry.npmjs.org/@types%2fnode 384ms (cache miss)
+21 silly packumentCache full:https://registry.npmjs.org/@types%2fnode set size:undefined disposed:false
+22 silly fetch manifest @types/react@*
+23 silly packumentCache full:https://registry.npmjs.org/@types%2freact cache-miss
+24 http fetch GET 200 https://registry.npmjs.org/@types%2freact 188ms (cache miss)
+25 silly packumentCache full:https://registry.npmjs.org/@types%2freact set size:undefined disposed:false
+26 silly fetch manifest @types/react-dom@*
+27 silly packumentCache full:https://registry.npmjs.org/@types%2freact-dom cache-miss
+28 http fetch GET 200 https://registry.npmjs.org/@types%2freact-dom 110ms (cache miss)
+29 silly packumentCache full:https://registry.npmjs.org/@types%2freact-dom set size:undefined disposed:false
+30 silly fetch manifest tailwindcss@*
+31 silly packumentCache full:https://registry.npmjs.org/tailwindcss cache-miss
+32 http fetch GET 200 https://registry.npmjs.org/tailwindcss 323ms (cache miss)
+33 silly packumentCache full:https://registry.npmjs.org/tailwindcss set size:undefined disposed:false
+34 silly fetch manifest @tailwindcss/postcss@*
+35 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2fpostcss cache-miss
+36 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2fpostcss 164ms (cache miss)
+37 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2fpostcss set size:undefined disposed:false
+38 silly placeDep ROOT @tailwindcss/postcss@4.3.5 OK for: loophole-app@1.0.0 want: *
+39 silly placeDep ROOT @types/node@26.6.11 OK for: loophole-app@1.0.0 want: *
+40 silly placeDep ROOT @types/react@19.3.3 OK for: loophole-app@1.0.0 want: *
+41 silly placeDep ROOT @types/react-dom@19.3.0 OK for: loophole-app@1.0.0 want: *
+42 silly placeDep ROOT tailwindcss@4.3.5 OK for: loophole-app@1.0.0 want: *
+43 silly placeDep ROOT typescript@7.0.2 OK for: loophole-app@1.0.0 want: *
+44 silly fetch manifest postcss@^8.5.25
+45 silly packumentCache full:https://registry.npmjs.org/postcss cache-miss
+46 silly fetch manifest tailwindcss@4.3.5
+47 silly packumentCache full:https://registry.npmjs.org/tailwindcss cache-miss
+48 silly fetch manifest @alloc/quick-lru@^5.2.0
+49 silly packumentCache full:https://registry.npmjs.org/@alloc%2fquick-lru cache-miss
+50 silly fetch manifest @tailwindcss/node@4.3.5
+51 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2fnode cache-miss
+52 silly fetch manifest @tailwindcss/oxide@4.3.5
+53 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide cache-miss
+54 silly fetch manifest undici-types@~8.9.0
+55 silly packumentCache full:https://registry.npmjs.org/undici-types cache-miss
+56 silly fetch manifest csstype@^3.2.2
+57 silly packumentCache full:https://registry.npmjs.org/csstype cache-miss
+58 silly fetch manifest @typescript/typescript-aix-ppc64@7.0.2
+59 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-aix-ppc64 cache-miss
+60 silly fetch manifest @typescript/typescript-linux-arm@7.0.2
+61 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-linux-arm cache-miss
+62 silly fetch manifest @typescript/typescript-linux-x64@7.0.2
+63 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-linux-x64 cache-miss
+64 silly fetch manifest @typescript/typescript-sunos-x64@7.0.2
+65 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-sunos-x64 cache-miss
+66 http cache https://registry.npmjs.org/tailwindcss 54ms (cache hit)
+67 silly packumentCache full:https://registry.npmjs.org/tailwindcss set size:11165729 disposed:false
+68 silly fetch manifest @typescript/typescript-win32-x64@7.0.2
+69 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-win32-x64 cache-miss
+70 http fetch GET 200 https://registry.npmjs.org/postcss 120ms (cache miss)
+71 silly packumentCache full:https://registry.npmjs.org/postcss set size:undefined disposed:false
+72 silly fetch manifest @typescript/typescript-darwin-x64@7.0.2
+73 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-darwin-x64 cache-miss
+74 http fetch GET 200 https://registry.npmjs.org/undici-types 214ms (cache miss)
+75 silly packumentCache full:https://registry.npmjs.org/undici-types set size:undefined disposed:false
+76 silly fetch manifest @typescript/typescript-netbsd-x64@7.0.2
+77 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-netbsd-x64 cache-miss
+78 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-aix-ppc64 229ms (cache miss)
+79 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-aix-ppc64 set size:undefined disposed:false
+80 silly fetch manifest @typescript/typescript-freebsd-x64@7.0.2
+81 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-freebsd-x64 cache-miss
+82 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-darwin-x64 130ms (cache miss)
+83 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-darwin-x64 set size:undefined disposed:false
+84 silly fetch manifest @typescript/typescript-linux-arm64@7.0.2
+85 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-linux-arm64 cache-miss
+86 http fetch GET 200 https://registry.npmjs.org/csstype 267ms (cache miss)
+87 silly packumentCache full:https://registry.npmjs.org/csstype set size:undefined disposed:false
+88 silly fetch manifest @typescript/typescript-linux-ppc64@7.0.2
+89 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-linux-ppc64 cache-miss
+90 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-sunos-x64 274ms (cache miss)
+91 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-sunos-x64 set size:undefined disposed:false
+92 silly fetch manifest @typescript/typescript-linux-s390x@7.0.2
+93 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-linux-s390x cache-miss
+94 http fetch GET 200 https://registry.npmjs.org/@alloc%2fquick-lru 278ms (cache miss)
+95 silly packumentCache full:https://registry.npmjs.org/@alloc%2fquick-lru set size:undefined disposed:false
+96 silly fetch manifest @typescript/typescript-openbsd-x64@7.0.2
+97 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-openbsd-x64 cache-miss
+98 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-linux-x64 292ms (cache miss)
+99 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-linux-x64 set size:undefined disposed:false
+100 silly fetch manifest @typescript/typescript-win32-arm64@7.0.2
+101 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-win32-arm64 cache-miss
+102 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-linux-arm 307ms (cache miss)
+103 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-linux-arm set size:undefined disposed:false
+104 silly fetch manifest @typescript/typescript-darwin-arm64@7.0.2
+105 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-darwin-arm64 cache-miss
+106 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-netbsd-x64 95ms (cache miss)
+107 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-netbsd-x64 set size:undefined disposed:false
+108 silly fetch manifest @typescript/typescript-netbsd-arm64@7.0.2
+109 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-netbsd-arm64 cache-miss
+110 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-win32-x64 233ms (cache miss)
+111 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-win32-x64 set size:undefined disposed:false
+112 silly fetch manifest @typescript/typescript-freebsd-arm64@7.0.2
+113 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-freebsd-arm64 cache-miss
+114 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-freebsd-x64 101ms (cache miss)
+115 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-freebsd-x64 set size:undefined disposed:false
+116 silly fetch manifest @typescript/typescript-linux-loong64@7.0.2
+117 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-linux-loong64 cache-miss
+118 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-linux-ppc64 84ms (cache miss)
+119 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-linux-ppc64 set size:undefined disposed:false
+120 silly fetch manifest @typescript/typescript-linux-riscv64@7.0.2
+121 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-linux-riscv64 cache-miss
+122 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-openbsd-x64 94ms (cache miss)
+123 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-openbsd-x64 set size:undefined disposed:false
+124 silly fetch manifest @typescript/typescript-openbsd-arm64@7.0.2
+125 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-openbsd-arm64 cache-miss
+126 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-linux-arm64 118ms (cache miss)
+127 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-linux-arm64 set size:undefined disposed:false
+128 silly fetch manifest @typescript/typescript-linux-mips64el@7.0.2
+129 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-linux-mips64el cache-miss
+130 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-netbsd-arm64 89ms (cache miss)
+131 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-netbsd-arm64 set size:undefined disposed:false
+132 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-linux-s390x 133ms (cache miss)
+133 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-linux-s390x set size:undefined disposed:false
+134 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-win32-arm64 129ms (cache miss)
+135 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-win32-arm64 set size:undefined disposed:false
+136 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-freebsd-arm64 103ms (cache miss)
+137 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-freebsd-arm64 set size:undefined disposed:false
+138 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2fnode 436ms (cache miss)
+139 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2fnode set size:undefined disposed:false
+140 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-darwin-arm64 157ms (cache miss)
+141 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-darwin-arm64 set size:undefined disposed:false
+142 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-linux-loong64 141ms (cache miss)
+143 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-linux-loong64 set size:undefined disposed:false
+144 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-linux-riscv64 122ms (cache miss)
+145 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-linux-riscv64 set size:undefined disposed:false
+146 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-linux-mips64el 97ms (cache miss)
+147 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-linux-mips64el set size:undefined disposed:false
+148 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2foxide 509ms (cache miss)
+149 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide set size:undefined disposed:false
+150 http fetch GET 200 https://registry.npmjs.org/@typescript%2ftypescript-openbsd-arm64 212ms (cache miss)
+151 silly packumentCache full:https://registry.npmjs.org/@typescript%2ftypescript-openbsd-arm64 set size:undefined disposed:false
+152 silly placeDep ROOT @alloc/quick-lru@5.3.0 OK for: @tailwindcss/postcss@4.3.5 want: ^5.2.0
+153 silly placeDep ROOT @tailwindcss/node@4.3.5 OK for: @tailwindcss/postcss@4.3.5 want: 4.3.5
+154 silly placeDep ROOT @tailwindcss/oxide@4.3.5 OK for: @tailwindcss/postcss@4.3.5 want: 4.3.5
+155 silly placeDep node_modules/@tailwindcss/postcss postcss@8.5.34 OK for: @tailwindcss/postcss@4.3.5 want: ^8.5.25
+156 silly fetch manifest jiti@^2.7.0
+157 silly packumentCache full:https://registry.npmjs.org/jiti cache-miss
+158 silly fetch manifest lightningcss@1.33.0
+159 silly packumentCache full:https://registry.npmjs.org/lightningcss cache-miss
+160 silly fetch manifest magic-string@^1.1.0
+161 silly packumentCache full:https://registry.npmjs.org/magic-string cache-miss
+162 silly fetch manifest enhanced-resolve@^5.24.5
+163 silly packumentCache full:https://registry.npmjs.org/enhanced-resolve cache-miss
+164 silly fetch manifest @jridgewell/remapping@^2.3.5
+165 silly packumentCache full:https://registry.npmjs.org/@jridgewell%2fremapping cache-miss
+166 silly fetch manifest @tailwindcss/oxide-darwin-x64@4.3.5
+167 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-darwin-x64 cache-miss
+168 silly fetch manifest @tailwindcss/oxide-freebsd-x64@4.3.5
+169 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-freebsd-x64 cache-miss
+170 silly fetch manifest @tailwindcss/oxide-wasm32-wasi@4.3.5
+171 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-wasm32-wasi cache-miss
+172 silly fetch manifest @tailwindcss/oxide-darwin-arm64@4.3.5
+173 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-darwin-arm64 cache-miss
+174 silly fetch manifest @tailwindcss/oxide-android-arm64@4.3.5
+175 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-android-arm64 cache-miss
+176 silly fetch manifest @tailwindcss/oxide-linux-x64-gnu@4.3.5
+177 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-linux-x64-gnu cache-miss
+178 http fetch GET 200 https://registry.npmjs.org/lightningcss 98ms (cache miss)
+179 silly packumentCache full:https://registry.npmjs.org/lightningcss set size:undefined disposed:false
+180 silly fetch manifest @tailwindcss/oxide-linux-x64-musl@4.3.5
+181 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-linux-x64-musl cache-miss
+182 http fetch GET 200 https://registry.npmjs.org/@jridgewell%2fremapping 140ms (cache miss)
+183 silly packumentCache full:https://registry.npmjs.org/@jridgewell%2fremapping set size:undefined disposed:false
+184 silly fetch manifest @tailwindcss/oxide-win32-x64-msvc@4.3.5
+185 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-win32-x64-msvc cache-miss
+186 http fetch GET 200 https://registry.npmjs.org/magic-string 163ms (cache miss)
+187 silly packumentCache full:https://registry.npmjs.org/magic-string set size:undefined disposed:false
+188 silly fetch manifest @tailwindcss/oxide-linux-arm64-gnu@4.3.5
+189 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-linux-arm64-gnu cache-miss
+190 http fetch GET 200 https://registry.npmjs.org/enhanced-resolve 237ms (cache miss)
+191 silly packumentCache full:https://registry.npmjs.org/enhanced-resolve set size:undefined disposed:false
+192 silly fetch manifest @tailwindcss/oxide-linux-arm64-musl@4.3.5
+193 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-linux-arm64-musl cache-miss
+194 http fetch GET 200 https://registry.npmjs.org/jiti 246ms (cache miss)
+195 silly packumentCache full:https://registry.npmjs.org/jiti set size:undefined disposed:false
+196 silly fetch manifest @tailwindcss/oxide-win32-arm64-msvc@4.3.5
+197 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-win32-arm64-msvc cache-miss
+198 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2foxide-wasm32-wasi 401ms (cache miss)
+199 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-wasm32-wasi set size:undefined disposed:false
+200 silly fetch manifest @tailwindcss/oxide-linux-arm-gnueabihf@4.3.5
+201 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-linux-arm-gnueabihf cache-miss
+202 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2foxide-android-arm64 442ms (cache miss)
+203 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-android-arm64 set size:undefined disposed:false
+204 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2foxide-darwin-x64 479ms (cache miss)
+205 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-darwin-x64 set size:undefined disposed:false
+206 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2foxide-linux-x64-gnu 493ms (cache miss)
+207 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-linux-x64-gnu set size:undefined disposed:false
+208 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2foxide-freebsd-x64 513ms (cache miss)
+209 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-freebsd-x64 set size:undefined disposed:false
+210 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2foxide-darwin-arm64 525ms (cache miss)
+211 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-darwin-arm64 set size:undefined disposed:false
+212 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2foxide-linux-x64-musl 465ms (cache miss)
+213 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-linux-x64-musl set size:undefined disposed:false
+214 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2foxide-win32-x64-msvc 442ms (cache miss)
+215 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-win32-x64-msvc set size:undefined disposed:false
+216 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2foxide-linux-arm64-gnu 438ms (cache miss)
+217 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-linux-arm64-gnu set size:undefined disposed:false
+218 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2foxide-win32-arm64-msvc 382ms (cache miss)
+219 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-win32-arm64-msvc set size:undefined disposed:false
+220 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2foxide-linux-arm64-musl 407ms (cache miss)
+221 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-linux-arm64-musl set size:undefined disposed:false
+222 http fetch GET 200 https://registry.npmjs.org/@tailwindcss%2foxide-linux-arm-gnueabihf 272ms (cache miss)
+223 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2foxide-linux-arm-gnueabihf set size:undefined disposed:false
+224 silly placeDep ROOT @jridgewell/remapping@2.3.5 OK for: @tailwindcss/node@4.3.5 want: ^2.3.5
+225 silly placeDep ROOT enhanced-resolve@5.27.2 OK for: @tailwindcss/node@4.3.5 want: ^5.24.5
+226 silly placeDep ROOT jiti@2.7.0 OK for: @tailwindcss/node@4.3.5 want: ^2.7.0
+227 silly placeDep ROOT lightningcss@1.33.0 OK for: @tailwindcss/node@4.3.5 want: 1.33.0
+228 silly placeDep ROOT magic-string@1.4.5 OK for: @tailwindcss/node@4.3.5 want: ^1.1.0
+229 silly fetch manifest @jridgewell/gen-mapping@^0.3.5
+230 silly packumentCache full:https://registry.npmjs.org/@jridgewell%2fgen-mapping cache-miss
+231 silly fetch manifest @jridgewell/trace-mapping@^0.3.24
+232 silly packumentCache full:https://registry.npmjs.org/@jridgewell%2ftrace-mapping cache-miss
+233 silly fetch manifest tapable@^2.3.3
+234 silly packumentCache full:https://registry.npmjs.org/tapable cache-miss
+235 silly fetch manifest graceful-fs@^4.2.4
+236 silly packumentCache full:https://registry.npmjs.org/graceful-fs cache-miss
+237 silly fetch manifest lightningcss-darwin-x64@1.33.0
+238 silly packumentCache full:https://registry.npmjs.org/lightningcss-darwin-x64 cache-miss
+239 silly fetch manifest lightningcss-linux-x64-gnu@1.33.0
+240 silly packumentCache full:https://registry.npmjs.org/lightningcss-linux-x64-gnu cache-miss
+241 silly fetch manifest lightningcss-win32-x64-msvc@1.33.0
+242 silly packumentCache full:https://registry.npmjs.org/lightningcss-win32-x64-msvc cache-miss
+243 silly fetch manifest lightningcss-win32-arm64-msvc@1.33.0
+244 silly packumentCache full:https://registry.npmjs.org/lightningcss-win32-arm64-msvc cache-miss
+245 silly fetch manifest lightningcss-darwin-arm64@1.33.0
+246 silly packumentCache full:https://registry.npmjs.org/lightningcss-darwin-arm64 cache-miss
+247 silly fetch manifest lightningcss-linux-arm64-gnu@1.33.0
+248 silly packumentCache full:https://registry.npmjs.org/lightningcss-linux-arm64-gnu cache-miss
+249 silly fetch manifest lightningcss-linux-arm-gnueabihf@1.33.0
+250 silly packumentCache full:https://registry.npmjs.org/lightningcss-linux-arm-gnueabihf cache-miss
+251 http fetch GET 200 https://registry.npmjs.org/lightningcss-linux-x64-gnu 96ms (cache miss)
+252 silly packumentCache full:https://registry.npmjs.org/lightningcss-linux-x64-gnu set size:undefined disposed:false
+253 silly fetch manifest lightningcss-linux-arm64-musl@1.33.0
+254 silly packumentCache full:https://registry.npmjs.org/lightningcss-linux-arm64-musl cache-miss
+255 http fetch GET 200 https://registry.npmjs.org/graceful-fs 119ms (cache miss)
+256 silly packumentCache full:https://registry.npmjs.org/graceful-fs set size:undefined disposed:false
+257 silly fetch manifest lightningcss-linux-x64-musl@1.33.0
+258 silly packumentCache full:https://registry.npmjs.org/lightningcss-linux-x64-musl cache-miss
+259 http fetch GET 200 https://registry.npmjs.org/lightningcss-darwin-arm64 130ms (cache miss)
+260 silly packumentCache full:https://registry.npmjs.org/lightningcss-darwin-arm64 set size:undefined disposed:false
+261 silly fetch manifest lightningcss-freebsd-x64@1.33.0
+262 silly packumentCache full:https://registry.npmjs.org/lightningcss-freebsd-x64 cache-miss
+263 http fetch GET 200 https://registry.npmjs.org/lightningcss-darwin-x64 137ms (cache miss)
+264 silly packumentCache full:https://registry.npmjs.org/lightningcss-darwin-x64 set size:undefined disposed:false
+265 silly fetch manifest lightningcss-android-arm64@1.33.0
+266 silly packumentCache full:https://registry.npmjs.org/lightningcss-android-arm64 cache-miss
+267 http fetch GET 200 https://registry.npmjs.org/lightningcss-win32-arm64-msvc 141ms (cache miss)
+268 silly packumentCache full:https://registry.npmjs.org/lightningcss-win32-arm64-msvc set size:undefined disposed:false
+269 silly fetch manifest @jridgewell/sourcemap-codec@^1.6.0
+270 silly packumentCache full:https://registry.npmjs.org/@jridgewell%2fsourcemap-codec cache-miss
+271 http fetch GET 200 https://registry.npmjs.org/lightningcss-win32-x64-msvc 152ms (cache miss)
+272 silly packumentCache full:https://registry.npmjs.org/lightningcss-win32-x64-msvc set size:undefined disposed:false
+273 http fetch GET 200 https://registry.npmjs.org/lightningcss-linux-arm64-gnu 162ms (cache miss)
+274 silly packumentCache full:https://registry.npmjs.org/lightningcss-linux-arm64-gnu set size:undefined disposed:false
+275 http fetch GET 200 https://registry.npmjs.org/lightningcss-linux-arm-gnueabihf 165ms (cache miss)
+276 silly packumentCache full:https://registry.npmjs.org/lightningcss-linux-arm-gnueabihf set size:undefined disposed:false
+277 http fetch GET 200 https://registry.npmjs.org/@jridgewell%2fgen-mapping 169ms (cache miss)
+278 silly packumentCache full:https://registry.npmjs.org/@jridgewell%2fgen-mapping set size:undefined disposed:false
+279 http fetch GET 200 https://registry.npmjs.org/tapable 173ms (cache miss)
+280 silly packumentCache full:https://registry.npmjs.org/tapable set size:undefined disposed:false
+281 http fetch GET 200 https://registry.npmjs.org/@jridgewell%2ftrace-mapping 180ms (cache miss)
+282 silly packumentCache full:https://registry.npmjs.org/@jridgewell%2ftrace-mapping set size:undefined disposed:false
+283 http fetch GET 200 https://registry.npmjs.org/lightningcss-linux-arm64-musl 97ms (cache miss)
+284 silly packumentCache full:https://registry.npmjs.org/lightningcss-linux-arm64-musl set size:undefined disposed:false
+285 http fetch GET 200 https://registry.npmjs.org/lightningcss-linux-x64-musl 76ms (cache miss)
+286 silly packumentCache full:https://registry.npmjs.org/lightningcss-linux-x64-musl set size:undefined disposed:false
+287 http fetch GET 200 https://registry.npmjs.org/lightningcss-freebsd-x64 69ms (cache miss)
+288 silly packumentCache full:https://registry.npmjs.org/lightningcss-freebsd-x64 set size:undefined disposed:false
+289 http fetch GET 200 https://registry.npmjs.org/lightningcss-android-arm64 80ms (cache miss)
+290 silly packumentCache full:https://registry.npmjs.org/lightningcss-android-arm64 set size:undefined disposed:false
+291 http fetch GET 200 https://registry.npmjs.org/@jridgewell%2fsourcemap-codec 93ms (cache miss)
+292 silly packumentCache full:https://registry.npmjs.org/@jridgewell%2fsourcemap-codec set size:undefined disposed:false
+293 silly placeDep ROOT @jridgewell/gen-mapping@0.3.13 OK for: @jridgewell/remapping@2.3.5 want: ^0.3.5
+294 silly placeDep ROOT @jridgewell/trace-mapping@0.3.31 OK for: @jridgewell/remapping@2.3.5 want: ^0.3.24
+295 silly fetch manifest @jridgewell/sourcemap-codec@^1.5.0
+296 silly packumentCache full:https://registry.npmjs.org/@jridgewell%2fsourcemap-codec cache-miss
+297 silly fetch manifest @jridgewell/resolve-uri@^3.1.0
+298 silly packumentCache full:https://registry.npmjs.org/@jridgewell%2fresolve-uri cache-miss
+299 silly fetch manifest @jridgewell/sourcemap-codec@^1.4.14
+300 silly packumentCache full:https://registry.npmjs.org/@jridgewell%2fsourcemap-codec cache-miss
+301 http cache https://registry.npmjs.org/@jridgewell%2fsourcemap-codec 23ms (cache hit)
+302 silly packumentCache full:https://registry.npmjs.org/@jridgewell%2fsourcemap-codec set size:65255 disposed:false
+303 http cache https://registry.npmjs.org/@jridgewell%2fsourcemap-codec 26ms (cache hit)
+304 silly packumentCache full:https://registry.npmjs.org/@jridgewell%2fsourcemap-codec set size:65255 disposed:false
+305 silly packumentCache full:https://registry.npmjs.org/@jridgewell%2fsourcemap-codec dispose
+306 http fetch GET 200 https://registry.npmjs.org/@jridgewell%2fresolve-uri 79ms (cache miss)
+307 silly packumentCache full:https://registry.npmjs.org/@jridgewell%2fresolve-uri set size:undefined disposed:false
+308 silly placeDep ROOT @jridgewell/sourcemap-codec@1.6.0 OK for: @jridgewell/gen-mapping@0.3.13 want: ^1.5.0
+309 silly placeDep ROOT @jridgewell/resolve-uri@3.1.3 OK for: @jridgewell/trace-mapping@0.3.31 want: ^3.1.0
+310 silly placeDep ROOT @tailwindcss/oxide-android-arm64@4.3.5 OK for: @tailwindcss/oxide@4.3.5 want: 4.3.5
+311 silly placeDep ROOT @tailwindcss/oxide-darwin-arm64@4.3.5 OK for: @tailwindcss/oxide@4.3.5 want: 4.3.5
+312 silly placeDep ROOT @tailwindcss/oxide-darwin-x64@4.3.5 OK for: @tailwindcss/oxide@4.3.5 want: 4.3.5
+313 silly placeDep ROOT @tailwindcss/oxide-freebsd-x64@4.3.5 OK for: @tailwindcss/oxide@4.3.5 want: 4.3.5
+314 silly placeDep ROOT @tailwindcss/oxide-linux-arm-gnueabihf@4.3.5 OK for: @tailwindcss/oxide@4.3.5 want: 4.3.5
+315 silly placeDep ROOT @tailwindcss/oxide-linux-arm64-gnu@4.3.5 OK for: @tailwindcss/oxide@4.3.5 want: 4.3.5
+316 silly placeDep ROOT @tailwindcss/oxide-linux-arm64-musl@4.3.5 OK for: @tailwindcss/oxide@4.3.5 want: 4.3.5
+317 silly placeDep ROOT @tailwindcss/oxide-linux-x64-gnu@4.3.5 OK for: @tailwindcss/oxide@4.3.5 want: 4.3.5
+318 silly placeDep ROOT @tailwindcss/oxide-linux-x64-musl@4.3.5 OK for: @tailwindcss/oxide@4.3.5 want: 4.3.5
+319 silly placeDep ROOT @tailwindcss/oxide-wasm32-wasi@4.3.5 OK for: @tailwindcss/oxide@4.3.5 want: 4.3.5
+320 silly placeDep ROOT @tailwindcss/oxide-win32-arm64-msvc@4.3.5 OK for: @tailwindcss/oxide@4.3.5 want: 4.3.5
+321 silly placeDep ROOT @tailwindcss/oxide-win32-x64-msvc@4.3.5 OK for: @tailwindcss/oxide@4.3.5 want: 4.3.5
+322 silly placeDep ROOT undici-types@8.9.0 OK for: @types/node@26.6.11 want: ~8.9.0
+323 silly placeDep ROOT csstype@3.2.4 OK for: @types/react@19.3.3 want: ^3.2.2
+324 silly placeDep ROOT graceful-fs@4.2.12 OK for: enhanced-resolve@5.27.2 want: ^4.2.4
+325 silly placeDep ROOT tapable@2.3.6 OK for: enhanced-resolve@5.27.2 want: ^2.3.3
+326 silly placeDep ROOT lightningcss-android-arm64@1.33.0 OK for: lightningcss@1.33.0 want: 1.33.0
+327 silly placeDep ROOT lightningcss-darwin-arm64@1.33.0 OK for: lightningcss@1.33.0 want: 1.33.0
+328 silly placeDep ROOT lightningcss-darwin-x64@1.33.0 OK for: lightningcss@1.33.0 want: 1.33.0
+329 silly placeDep ROOT lightningcss-freebsd-x64@1.33.0 OK for: lightningcss@1.33.0 want: 1.33.0
+330 silly placeDep ROOT lightningcss-linux-arm-gnueabihf@1.33.0 OK for: lightningcss@1.33.0 want: 1.33.0
+331 silly placeDep ROOT lightningcss-linux-arm64-gnu@1.33.0 OK for: lightningcss@1.33.0 want: 1.33.0
+332 silly placeDep ROOT lightningcss-linux-arm64-musl@1.33.0 OK for: lightningcss@1.33.0 want: 1.33.0
+333 silly placeDep ROOT lightningcss-linux-x64-gnu@1.33.0 OK for: lightningcss@1.33.0 want: 1.33.0
+334 silly placeDep ROOT lightningcss-linux-x64-musl@1.33.0 OK for: lightningcss@1.33.0 want: 1.33.0
+335 silly placeDep ROOT lightningcss-win32-arm64-msvc@1.33.0 OK for: lightningcss@1.33.0 want: 1.33.0
+336 silly placeDep ROOT lightningcss-win32-x64-msvc@1.33.0 OK for: lightningcss@1.33.0 want: 1.33.0
+337 silly placeDep ROOT @typescript/typescript-aix-ppc64@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+338 silly placeDep ROOT @typescript/typescript-darwin-arm64@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+339 silly placeDep ROOT @typescript/typescript-darwin-x64@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+340 silly placeDep ROOT @typescript/typescript-freebsd-arm64@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+341 silly placeDep ROOT @typescript/typescript-freebsd-x64@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+342 silly placeDep ROOT @typescript/typescript-linux-arm@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+343 silly placeDep ROOT @typescript/typescript-linux-arm64@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+344 silly placeDep ROOT @typescript/typescript-linux-loong64@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+345 silly placeDep ROOT @typescript/typescript-linux-mips64el@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+346 silly placeDep ROOT @typescript/typescript-linux-ppc64@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+347 silly placeDep ROOT @typescript/typescript-linux-riscv64@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+348 silly placeDep ROOT @typescript/typescript-linux-s390x@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+349 silly placeDep ROOT @typescript/typescript-linux-x64@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+350 silly placeDep ROOT @typescript/typescript-netbsd-arm64@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+351 silly placeDep ROOT @typescript/typescript-netbsd-x64@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+352 silly placeDep ROOT @typescript/typescript-openbsd-arm64@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+353 silly placeDep ROOT @typescript/typescript-openbsd-x64@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+354 silly placeDep ROOT @typescript/typescript-sunos-x64@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+355 silly placeDep ROOT @typescript/typescript-win32-arm64@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+356 silly placeDep ROOT @typescript/typescript-win32-x64@7.0.2 OK for: typescript@7.0.2 want: 7.0.2
+357 silly reify moves {}
+358 http cache @tailwindcss/oxide-wasm32-wasi@https://registry.npmjs.org/@tailwindcss/oxide-wasm32-wasi/-/oxide-wasm32-wasi-4.3.5.tgz 0ms (cache hit)
+359 silly tarball no local data for @tailwindcss/oxide-wasm32-wasi@https://registry.npmjs.org/@tailwindcss/oxide-wasm32-wasi/-/oxide-wasm32-wasi-4.3.5.tgz. Extracting by manifest.
+360 http fetch GET 200 https://registry.npmjs.org/@tailwindcss/oxide-wasm32-wasi/-/oxide-wasm32-wasi-4.3.5.tgz 1035ms (cache miss)
+361 silly audit bulk request {
+361 silly audit   '@emnapi/runtime': [ '1.11.3' ],
+361 silly audit   '@img/colour': [ '1.1.0' ],
+361 silly audit   '@img/sharp-darwin-arm64': [ '0.35.6' ],
+361 silly audit   '@img/sharp-darwin-x64': [ '0.35.6' ],
+361 silly audit   '@img/sharp-freebsd-wasm32': [ '0.35.6' ],
+361 silly audit   '@img/sharp-libvips-darwin-arm64': [ '1.3.5' ],
+361 silly audit   '@img/sharp-libvips-darwin-x64': [ '1.3.5' ],
+361 silly audit   '@img/sharp-libvips-linux-arm': [ '1.3.5' ],
+361 silly audit   '@img/sharp-libvips-linux-arm64': [ '1.3.5' ],
+361 silly audit   '@img/sharp-libvips-linux-ppc64': [ '1.3.5' ],
+361 silly audit   '@img/sharp-libvips-linux-riscv64': [ '1.3.5' ],
+361 silly audit   '@img/sharp-libvips-linux-s390x': [ '1.3.5' ],
+361 silly audit   '@img/sharp-libvips-linux-x64': [ '1.3.5' ],
+361 silly audit   '@img/sharp-libvips-linuxmusl-arm64': [ '1.3.5' ],
+361 silly audit   '@img/sharp-libvips-linuxmusl-x64': [ '1.3.5' ],
+361 silly audit   '@img/sharp-linux-arm': [ '0.35.6' ],
+361 silly audit   '@img/sharp-linux-arm64': [ '0.35.6' ],
+361 silly audit   '@img/sharp-linux-ppc64': [ '0.35.6' ],
+361 silly audit   '@img/sharp-linux-riscv64': [ '0.35.6' ],
+361 silly audit   '@img/sharp-linux-s390x': [ '0.35.6' ],
+361 silly audit   '@img/sharp-linux-x64': [ '0.35.6' ],
+361 silly audit   '@img/sharp-linuxmusl-arm64': [ '0.35.6' ],
+361 silly audit   '@img/sharp-linuxmusl-x64': [ '0.35.6' ],
+361 silly audit   '@img/sharp-wasm32': [ '0.35.6' ],
+361 silly audit   '@img/sharp-webcontainers-wasm32': [ '0.35.6' ],
+361 silly audit   '@img/sharp-win32-arm64': [ '0.35.6' ],
+361 silly audit   '@img/sharp-win32-ia32': [ '0.35.6' ],
+361 silly audit   '@img/sharp-win32-x64': [ '0.35.6' ],
+361 silly audit   '@next/env': [ '16.5.1' ],
+361 silly audit   '@next/safe-image-optimization': [ '0.0.5' ],
+361 silly audit   '@next/safe-image-optimization-darwin-arm64': [ '0.0.5' ],
+361 silly audit   '@next/safe-image-optimization-darwin-x64': [ '0.0.5' ],
+361 silly audit   '@next/safe-image-optimization-freebsd-wasm': [ '0.0.5' ],
+361 silly audit   '@next/safe-image-optimization-linux-arm64-gnu': [ '0.0.5' ],
+361 silly audit   '@next/safe-image-optimization-linux-arm64-musl': [ '0.0.5' ],
+361 silly audit   '@next/safe-image-optimization-linux-riscv64-gnu': [ '0.0.5' ],
+361 silly audit   '@next/safe-image-optimization-linux-x64-gnu': [ '0.0.5' ],
+361 silly audit   '@next/safe-image-optimization-linux-x64-musl': [ '0.0.5' ],
+361 silly audit   '@next/safe-image-optimization-webcontainers-wasm': [ '0.0.5' ],
+361 silly audit   '@next/safe-image-optimization-win32-arm64-msvc': [ '0.0.5' ],
+361 silly audit   '@next/safe-image-optimization-win32-x64-msvc': [ '0.0.5' ],
+361 silly audit   '@next/swc-darwin-arm64': [ '16.5.1' ],
+361 silly audit   '@next/swc-darwin-x64': [ '16.5.1' ],
+361 silly audit   '@next/swc-linux-arm64-gnu': [ '16.5.1' ],
+361 silly audit   '@next/swc-linux-arm64-musl': [ '16.5.1' ],
+361 silly audit   '@next/swc-linux-x64-gnu': [ '16.5.1' ],
+361 silly audit   '@next/swc-linux-x64-musl': [ '16.5.1' ],
+361 silly audit   '@next/swc-win32-arm64-msvc': [ '16.5.1' ],
+361 silly audit   '@next/swc-win32-x64-msvc': [ '16.5.1' ],
+361 silly audit   '@supabase/auth-js': [ '2.120.0' ],
+361 silly audit   '@supabase/functions-js': [ '2.120.0' ],
+361 silly audit   '@supabase/phoenix': [ '0.4.5' ],
+361 silly audit   '@supabase/postgrest-js': [ '2.120.0' ],
+361 silly audit   '@supabase/realtime-js': [ '2.120.0' ],
+361 silly audit   '@supabase/ssr': [ '0.12.7' ],
+361 silly audit   '@supabase/storage-js': [ '2.120.0' ],
+361 silly audit   '@supabase/supabase-js': [ '2.120.0' ],
+361 silly audit   '@swc/helpers': [ '0.5.24' ],
+361 silly audit   'baseline-browser-mapping': [ '2.11.43' ],
+361 silly audit   'caniuse-lite': [ '1.0.30001832' ],
+361 silly audit   'client-only': [ '0.0.1' ],
+361 silly audit   cookie: [ '1.1.1' ],
+361 silly audit   'detect-libc': [ '2.1.2' ],
+361 silly audit   'iceberg-js': [ '0.8.1' ],
+361 silly audit   'lucide-react': [ '1.89.0' ],
+361 silly audit   nanoid: [ '3.3.20' ],
+361 silly audit   next: [ '16.5.1' ],
+361 silly audit   picocolors: [ '1.1.1' ],
+361 silly audit   postcss: [ '8.5.23', '8.5.34' ],
+361 silly audit   react: [ '19.3.1' ],
+361 silly audit   'react-dom': [ '19.3.1' ],
+361 silly audit   scheduler: [ '0.28.0' ],
+361 silly audit   semver: [ '7.8.6' ],
+361 silly audit   sharp: [ '0.35.6' ],
+361 silly audit   'source-map-js': [ '1.3.0' ],
+361 silly audit   'styled-jsx': [ '5.1.6' ],
+361 silly audit   tslib: [ '2.8.1' ],
+361 silly audit   '@tailwindcss/postcss': [ '4.3.5' ],
+361 silly audit   '@types/node': [ '26.6.11' ],
+361 silly audit   '@types/react': [ '19.3.3' ],
+361 silly audit   '@types/react-dom': [ '19.3.0' ],
+361 silly audit   tailwindcss: [ '4.3.5' ],
+361 silly audit   typescript: [ '7.0.2' ],
+361 silly audit   '@alloc/quick-lru': [ '5.3.0' ],
+361 silly audit   '@tailwindcss/node': [ '4.3.5' ],
+361 silly audit   '@tailwindcss/oxide': [ '4.3.5' ],
+361 silly audit   '@jridgewell/remapping': [ '2.3.5' ],
+361 silly audit   'enhanced-resolve': [ '5.27.2' ],
+361 silly audit   jiti: [ '2.7.0' ],
+361 silly audit   lightningcss: [ '1.33.0' ],
+361 silly audit   'magic-string': [ '1.4.5' ],
+361 silly audit   '@jridgewell/gen-mapping': [ '0.3.13' ],
+361 silly audit   '@jridgewell/trace-mapping': [ '0.3.31' ],
+361 silly audit   '@jridgewell/sourcemap-codec': [ '1.6.0' ],
+361 silly audit   '@jridgewell/resolve-uri': [ '3.1.3' ],
+361 silly audit   '@tailwindcss/oxide-android-arm64': [ '4.3.5' ],
+361 silly audit   '@tailwindcss/oxide-darwin-arm64': [ '4.3.5' ],
+361 silly audit   '@tailwindcss/oxide-darwin-x64': [ '4.3.5' ],
+361 silly audit   '@tailwindcss/oxide-freebsd-x64': [ '4.3.5' ],
+361 silly audit   '@tailwindcss/oxide-linux-arm-gnueabihf': [ '4.3.5' ],
+361 silly audit   '@tailwindcss/oxide-linux-arm64-gnu': [ '4.3.5' ],
+361 silly audit   '@tailwindcss/oxide-linux-arm64-musl': [ '4.3.5' ],
+361 silly audit   '@tailwindcss/oxide-linux-x64-gnu': [ '4.3.5' ],
+361 silly audit   '@tailwindcss/oxide-linux-x64-musl': [ '4.3.5' ],
+361 silly audit   '@tailwindcss/oxide-win32-arm64-msvc': [ '4.3.5' ],
+361 silly audit   '@tailwindcss/oxide-win32-x64-msvc': [ '4.3.5' ],
+361 silly audit   'undici-types': [ '8.9.0' ],
+361 silly audit   csstype: [ '3.2.4' ],
+361 silly audit   'graceful-fs': [ '4.2.12' ],
+361 silly audit   tapable: [ '2.3.6' ],
+361 silly audit   'lightningcss-android-arm64': [ '1.33.0' ],
+361 silly audit   'lightningcss-darwin-arm64': [ '1.33.0' ],
+361 silly audit   'lightningcss-darwin-x64': [ '1.33.0' ],
+361 silly audit   'lightningcss-freebsd-x64': [ '1.33.0' ],
+361 silly audit   'lightningcss-linux-arm-gnueabihf': [ '1.33.0' ],
+361 silly audit   'lightningcss-linux-arm64-gnu': [ '1.33.0' ],
+361 silly audit   'lightningcss-linux-arm64-musl': [ '1.33.0' ],
+361 silly audit   'lightningcss-linux-x64-gnu': [ '1.33.0' ],
+361 silly audit   'lightningcss-linux-x64-musl': [ '1.33.0' ],
+361 silly audit   'lightningcss-win32-arm64-msvc': [ '1.33.0' ],
+361 silly audit   'lightningcss-win32-x64-msvc': [ '1.33.0' ],
+361 silly audit   '@typescript/typescript-aix-ppc64': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-darwin-arm64': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-darwin-x64': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-freebsd-arm64': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-freebsd-x64': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-linux-arm': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-linux-arm64': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-linux-loong64': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-linux-mips64el': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-linux-ppc64': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-linux-riscv64': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-linux-s390x': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-linux-x64': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-netbsd-arm64': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-netbsd-x64': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-openbsd-arm64': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-openbsd-x64': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-sunos-x64': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-win32-arm64': [ '7.0.2' ],
+361 silly audit   '@typescript/typescript-win32-x64': [ '7.0.2' ],
+361 silly audit   '@tailwindcss/oxide-wasm32-wasi': [ '4.3.5' ],
+361 silly audit   '@emnapi/wasi-threads': [ '1.2.3' ],
+361 silly audit   '@emnapi/core': [ '1.11.3' ],
+361 silly audit   '@napi-rs/wasm-runtime': [ '1.2.2' ],
+361 silly audit   '@tybys/wasm-util': [ '0.10.3' ]
+361 silly audit }
+362 http cache @typescript/typescript-win32-x64@https://registry.npmjs.org/@typescript/typescript-win32-x64/-/typescript-win32-x64-7.0.2.tgz 0ms (cache hit)
+363 http cache graceful-fs@https://registry.npmjs.org/graceful-fs/-/graceful-fs-4.2.12.tgz 0ms (cache hit)
+364 http cache @jridgewell/resolve-uri@https://registry.npmjs.org/@jridgewell/resolve-uri/-/resolve-uri-3.1.3.tgz 0ms (cache hit)
+365 http cache lightningcss-win32-x64-msvc@https://registry.npmjs.org/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.33.0.tgz 0ms (cache hit)
+366 http cache tapable@https://registry.npmjs.org/tapable/-/tapable-2.3.6.tgz 0ms (cache hit)
+367 http cache @tailwindcss/oxide-win32-x64-msvc@https://registry.npmjs.org/@tailwindcss/oxide-win32-x64-msvc/-/oxide-win32-x64-msvc-4.3.5.tgz 0ms (cache hit)
+368 http cache @jridgewell/sourcemap-codec@https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz 0ms (cache hit)
+369 http cache undici-types@https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz 0ms (cache hit)
+370 http cache @jridgewell/trace-mapping@https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.31.tgz 0ms (cache hit)
+371 http cache @jridgewell/gen-mapping@https://registry.npmjs.org/@jridgewell/gen-mapping/-/gen-mapping-0.3.13.tgz 0ms (cache hit)
+372 http cache magic-string@https://registry.npmjs.org/magic-string/-/magic-string-1.4.5.tgz 0ms (cache hit)
+373 http cache csstype@https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz 0ms (cache hit)
+374 http cache @tailwindcss/oxide@https://registry.npmjs.org/@tailwindcss/oxide/-/oxide-4.3.5.tgz 0ms (cache hit)
+375 http cache enhanced-resolve@https://registry.npmjs.org/enhanced-resolve/-/enhanced-resolve-5.27.2.tgz 0ms (cache hit)
+376 http cache jiti@https://registry.npmjs.org/jiti/-/jiti-2.7.0.tgz 0ms (cache hit)
+377 http cache @jridgewell/remapping@https://registry.npmjs.org/@jridgewell/remapping/-/remapping-2.3.5.tgz 0ms (cache hit)
+378 http cache lightningcss@https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz 0ms (cache hit)
+379 http cache @alloc/quick-lru@https://registry.npmjs.org/@alloc/quick-lru/-/quick-lru-5.3.0.tgz 0ms (cache hit)
+380 http cache @types/react@https://registry.npmjs.org/@types/react/-/react-19.3.3.tgz 0ms (cache hit)
+381 http cache typescript@https://registry.npmjs.org/typescript/-/typescript-7.0.2.tgz 0ms (cache hit)
+382 http cache tailwindcss@https://registry.npmjs.org/tailwindcss/-/tailwindcss-4.3.5.tgz 0ms (cache hit)
+383 http cache postcss@https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz 0ms (cache hit)
+384 http cache @tailwindcss/postcss@https://registry.npmjs.org/@tailwindcss/postcss/-/postcss-4.3.5.tgz 0ms (cache hit)
+385 http cache @tailwindcss/node@https://registry.npmjs.org/@tailwindcss/node/-/node-4.3.5.tgz 0ms (cache hit)
+386 http cache @types/react-dom@https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz 0ms (cache hit)
+387 silly tarball no local data for @typescript/typescript-win32-x64@https://registry.npmjs.org/@typescript/typescript-win32-x64/-/typescript-win32-x64-7.0.2.tgz. Extracting by manifest.
+388 silly tarball no local data for graceful-fs@https://registry.npmjs.org/graceful-fs/-/graceful-fs-4.2.12.tgz. Extracting by manifest.
+389 silly tarball no local data for @jridgewell/resolve-uri@https://registry.npmjs.org/@jridgewell/resolve-uri/-/resolve-uri-3.1.3.tgz. Extracting by manifest.
+390 silly tarball no local data for lightningcss-win32-x64-msvc@https://registry.npmjs.org/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.33.0.tgz. Extracting by manifest.
+391 silly tarball no local data for tapable@https://registry.npmjs.org/tapable/-/tapable-2.3.6.tgz. Extracting by manifest.
+392 silly tarball no local data for @tailwindcss/oxide-win32-x64-msvc@https://registry.npmjs.org/@tailwindcss/oxide-win32-x64-msvc/-/oxide-win32-x64-msvc-4.3.5.tgz. Extracting by manifest.
+393 http cache @types/node@https://registry.npmjs.org/@types/node/-/node-26.6.11.tgz 0ms (cache hit)
+394 silly tarball no local data for @jridgewell/sourcemap-codec@https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz. Extracting by manifest.
+395 silly tarball no local data for undici-types@https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz. Extracting by manifest.
+396 silly tarball no local data for @jridgewell/trace-mapping@https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.31.tgz. Extracting by manifest.
+397 silly tarball no local data for @jridgewell/gen-mapping@https://registry.npmjs.org/@jridgewell/gen-mapping/-/gen-mapping-0.3.13.tgz. Extracting by manifest.
+398 silly tarball no local data for magic-string@https://registry.npmjs.org/magic-string/-/magic-string-1.4.5.tgz. Extracting by manifest.
+399 silly tarball no local data for csstype@https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz. Extracting by manifest.
+400 silly tarball no local data for @tailwindcss/oxide@https://registry.npmjs.org/@tailwindcss/oxide/-/oxide-4.3.5.tgz. Extracting by manifest.
+401 silly tarball no local data for enhanced-resolve@https://registry.npmjs.org/enhanced-resolve/-/enhanced-resolve-5.27.2.tgz. Extracting by manifest.
+402 silly tarball no local data for jiti@https://registry.npmjs.org/jiti/-/jiti-2.7.0.tgz. Extracting by manifest.
+403 silly tarball no local data for @jridgewell/remapping@https://registry.npmjs.org/@jridgewell/remapping/-/remapping-2.3.5.tgz. Extracting by manifest.
+404 silly tarball no local data for lightningcss@https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz. Extracting by manifest.
+405 silly tarball no local data for @alloc/quick-lru@https://registry.npmjs.org/@alloc/quick-lru/-/quick-lru-5.3.0.tgz. Extracting by manifest.
+406 silly tarball no local data for @types/react@https://registry.npmjs.org/@types/react/-/react-19.3.3.tgz. Extracting by manifest.
+407 silly tarball no local data for typescript@https://registry.npmjs.org/typescript/-/typescript-7.0.2.tgz. Extracting by manifest.
+408 silly tarball no local data for tailwindcss@https://registry.npmjs.org/tailwindcss/-/tailwindcss-4.3.5.tgz. Extracting by manifest.
+409 silly tarball no local data for postcss@https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz. Extracting by manifest.
+410 silly tarball no local data for @tailwindcss/postcss@https://registry.npmjs.org/@tailwindcss/postcss/-/postcss-4.3.5.tgz. Extracting by manifest.
+411 silly tarball no local data for @tailwindcss/node@https://registry.npmjs.org/@tailwindcss/node/-/node-4.3.5.tgz. Extracting by manifest.
+412 silly tarball no local data for @types/react-dom@https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz. Extracting by manifest.
+413 silly tarball no local data for @types/node@https://registry.npmjs.org/@types/node/-/node-26.6.11.tgz. Extracting by manifest.
+414 http fetch POST 200 https://registry.npmjs.org/-/npm/v1/security/advisories/bulk 301ms
+415 silly audit report {}
+416 http fetch GET 200 https://registry.npmjs.org/graceful-fs/-/graceful-fs-4.2.12.tgz 298ms (cache miss)
+417 http fetch GET 200 https://registry.npmjs.org/@jridgewell/resolve-uri/-/resolve-uri-3.1.3.tgz 307ms (cache miss)
+418 http fetch GET 200 https://registry.npmjs.org/@alloc/quick-lru/-/quick-lru-5.3.0.tgz 304ms (cache miss)
+419 http fetch GET 200 https://registry.npmjs.org/@tailwindcss/oxide/-/oxide-4.3.5.tgz 326ms (cache miss)
+420 http fetch GET 200 https://registry.npmjs.org/magic-string/-/magic-string-1.4.5.tgz 406ms (cache miss)
+421 http fetch GET 200 https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz 937ms (cache miss)
+422 http fetch GET 200 https://registry.npmjs.org/@types/react/-/react-19.3.3.tgz 945ms (cache miss)
+423 http fetch GET 200 https://registry.npmjs.org/lightningcss/-/lightningcss-1.33.0.tgz 1003ms (cache miss)
+424 http fetch GET 200 https://registry.npmjs.org/tapable/-/tapable-2.3.6.tgz 1103ms (cache miss)
+425 http fetch GET 200 https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz 1371ms (cache miss)
+426 http fetch GET 200 https://registry.npmjs.org/@tailwindcss/postcss/-/postcss-4.3.5.tgz 1392ms (cache miss)
+427 http fetch GET 200 https://registry.npmjs.org/@tailwindcss/node/-/node-4.3.5.tgz 1411ms (cache miss)
+428 http fetch GET 200 https://registry.npmjs.org/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz 1505ms (cache miss)
+429 http fetch GET 200 https://registry.npmjs.org/@jridgewell/remapping/-/remapping-2.3.5.tgz 1565ms (cache miss)
+430 http fetch GET 200 https://registry.npmjs.org/jiti/-/jiti-2.7.0.tgz 1599ms (cache miss)
+431 http fetch GET 200 https://registry.npmjs.org/@jridgewell/gen-mapping/-/gen-mapping-0.3.13.tgz 1609ms (cache miss)
+432 http fetch GET 200 https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz 1645ms (cache miss)
+433 http fetch GET 200 https://registry.npmjs.org/@tailwindcss/oxide-win32-x64-msvc/-/oxide-win32-x64-msvc-4.3.5.tgz 1755ms (cache miss)
+434 http fetch GET 200 https://registry.npmjs.org/tailwindcss/-/tailwindcss-4.3.5.tgz 1955ms (cache miss)
+435 http fetch GET 200 https://registry.npmjs.org/@jridgewell/trace-mapping/-/trace-mapping-0.3.31.tgz 1991ms (cache miss)
+436 http fetch GET 200 https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz 2351ms (cache miss)
+437 http fetch GET 200 https://registry.npmjs.org/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.33.0.tgz 2504ms (cache miss)
+438 http fetch GET 200 https://registry.npmjs.org/@types/node/-/node-26.6.11.tgz 2871ms (cache miss)
+439 http fetch GET 200 https://registry.npmjs.org/enhanced-resolve/-/enhanced-resolve-5.27.2.tgz 3094ms (cache miss)
+440 http fetch GET 200 https://registry.npmjs.org/@typescript/typescript-win32-x64/-/typescript-win32-x64-7.0.2.tgz 4310ms (cache miss)
+441 http fetch GET 200 https://registry.npmjs.org/typescript/-/typescript-7.0.2.tgz 6245ms (cache miss)
+442 silly ADD node_modules/@typescript/typescript-win32-x64
+443 silly ADD node_modules/lightningcss-win32-x64-msvc
+444 silly ADD node_modules/tapable
+445 silly ADD node_modules/graceful-fs
+446 silly ADD node_modules/csstype
+447 silly ADD node_modules/undici-types
+448 silly ADD node_modules/@tailwindcss/oxide-win32-x64-msvc
+449 silly ADD node_modules/@tailwindcss/oxide-wasm32-wasi
+450 silly ADD node_modules/@jridgewell/resolve-uri
+451 silly ADD node_modules/@jridgewell/sourcemap-codec
+452 silly ADD node_modules/@jridgewell/trace-mapping
+453 silly ADD node_modules/@jridgewell/gen-mapping
+454 silly ADD node_modules/magic-string
+455 silly ADD node_modules/lightningcss
+456 silly ADD node_modules/jiti
+457 silly ADD node_modules/enhanced-resolve
+458 silly ADD node_modules/@jridgewell/remapping
+459 silly ADD node_modules/@tailwindcss/oxide
+460 silly ADD node_modules/@tailwindcss/node
+461 silly ADD node_modules/@alloc/quick-lru
+462 silly ADD node_modules/typescript
+463 silly ADD node_modules/tailwindcss
+464 silly ADD node_modules/@types/react-dom
+465 silly ADD node_modules/@types/react
+466 silly ADD node_modules/@types/node
+467 silly ADD node_modules/@tailwindcss/postcss
+468 silly ADD node_modules/@tailwindcss/postcss/node_modules/postcss
+469 verbose cwd C:\Users\miran\Desktop\loophole-app
+470 verbose os Windows_NT 10.0.26300
+471 verbose node v25.9.0
+472 verbose npm  v11.12.1
+473 verbose exit 0
+474 info ok

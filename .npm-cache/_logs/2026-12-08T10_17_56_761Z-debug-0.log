@@ -1,0 +1,75 @@
+0 verbose cli C:\node.exe C:\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.12.1
+2 info using node@v25.9.0
+3 silly config load:file:C:\node_modules\npm\npmrc
+4 silly config load:file:C:\Users\miran\Desktop\loophole-app\.npmrc
+5 silly config load:file:C:\Users\miran\.npmrc
+6 silly config load:file:C:\Users\miran\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm install typescript @types/node @types/react @types/react-dom tailwindcss @tailwindcss/postcss
+8 verbose argv "install" "--save-dev" "typescript" "@types/node" "@types/react" "@types/react-dom" "tailwindcss" "@tailwindcss/postcss" "--cache" ".npm-cache" "--fetch-retries" "0"
+9 verbose logfile logs-max:10 dir:C:\Users\miran\Desktop\loophole-app\.npm-cache\_logs\2026-12-08T10_17_56_761Z-
+10 verbose logfile C:\Users\miran\Desktop\loophole-app\.npm-cache\_logs\2026-12-08T10_17_56_761Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4496293888 maxSize:1124073472 maxEntrySize:562036736
+13 silly idealTree buildDeps
+14 silly fetch manifest typescript@*
+15 silly packumentCache full:https://registry.npmjs.org/typescript cache-miss
+16 http fetch GET https://registry.npmjs.org/npm attempt 1 failed with EACCES
+17 http fetch GET https://registry.npmjs.org/typescript attempt 1 failed with EACCES
+18 silly fetch manifest @types/node@*
+19 silly packumentCache full:https://registry.npmjs.org/@types%2fnode cache-miss
+20 http fetch GET https://registry.npmjs.org/@types%2fnode attempt 1 failed with EACCES
+21 silly fetch manifest @types/react@*
+22 silly packumentCache full:https://registry.npmjs.org/@types%2freact cache-miss
+23 http fetch GET https://registry.npmjs.org/@types%2freact attempt 1 failed with EACCES
+24 silly fetch manifest @types/react-dom@*
+25 silly packumentCache full:https://registry.npmjs.org/@types%2freact-dom cache-miss
+26 http fetch GET https://registry.npmjs.org/@types%2freact-dom attempt 1 failed with EACCES
+27 silly fetch manifest tailwindcss@*
+28 silly packumentCache full:https://registry.npmjs.org/tailwindcss cache-miss
+29 http fetch GET https://registry.npmjs.org/tailwindcss attempt 1 failed with EACCES
+30 silly fetch manifest @tailwindcss/postcss@*
+31 silly packumentCache full:https://registry.npmjs.org/@tailwindcss%2fpostcss cache-miss
+32 http fetch GET https://registry.npmjs.org/@tailwindcss%2fpostcss attempt 1 failed with EACCES
+33 silly placeDep ROOT @tailwindcss/postcss@ OK for: loophole-app@1.0.0 want: *
+34 silly placeDep ROOT @types/node@ OK for: loophole-app@1.0.0 want: *
+35 silly placeDep ROOT @types/react@ OK for: loophole-app@1.0.0 want: *
+36 silly placeDep ROOT @types/react-dom@ OK for: loophole-app@1.0.0 want: *
+37 silly placeDep ROOT tailwindcss@ OK for: loophole-app@1.0.0 want: *
+38 silly placeDep ROOT typescript@ OK for: loophole-app@1.0.0 want: *
+39 verbose type system
+40 verbose stack FetchError: request to https://registry.npmjs.org/@tailwindcss%2fpostcss failed, reason: 
+40 verbose stack     at ClientRequest.<anonymous> (C:\node_modules\npm\node_modules\minipass-fetch\lib\index.js:130:14)
+40 verbose stack     at ClientRequest.emit (node:events:509:20)
+40 verbose stack     at emitErrorEvent (node:_http_client:109:11)
+40 verbose stack     at _destroy (node:_http_client:993:9)
+40 verbose stack     at onSocketNT (node:_http_client:1013:5)
+40 verbose stack     at process.processTicksAndRejections (node:internal/process/task_queues:91:21)
+41 error code EACCES
+42 error errno EACCES
+43 error FetchError: request to https://registry.npmjs.org/@tailwindcss%2fpostcss failed, reason: 
+43 error     at ClientRequest.<anonymous> (C:\node_modules\npm\node_modules\minipass-fetch\lib\index.js:130:14)
+43 error     at ClientRequest.emit (node:events:509:20)
+43 error     at emitErrorEvent (node:_http_client:109:11)
+43 error     at _destroy (node:_http_client:993:9)
+43 error     at onSocketNT (node:_http_client:1013:5)
+43 error     at process.processTicksAndRejections (node:internal/process/task_queues:91:21) {
+43 error   code: 'EACCES',
+43 error   errno: 'EACCES',
+43 error   type: 'system',
+43 error   requiredBy: '.'
+43 error }
+44 error
+44 error The operation was rejected by your operating system.
+44 error It's possible that the file was already in use (by a text editor or antivirus), or that you lack permissions to access it.
+44 error
+44 error If you believe this might be a permissions issue, please double-check the permissions of the file and its containing directories, or try running the command again as root/Administrator.
+45 silly unfinished npm timer reify 1796725078378
+46 silly unfinished npm timer reify:loadTrees 1796725078386
+47 verbose cwd C:\Users\miran\Desktop\loophole-app
+48 verbose os Windows_NT 10.0.26300
+49 verbose node v25.9.0
+50 verbose npm  v11.12.1
+51 verbose exit 1
+52 verbose code 1
+53 error A complete log of this run can be found in: C:\Users\miran\Desktop\loophole-app\.npm-cache\_logs\2026-12-08T10_17_56_761Z-debug-0.log

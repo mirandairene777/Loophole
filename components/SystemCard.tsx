@@ -1,0 +1,140 @@
+import Image from "next/image";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import {
+  ArrowUpRight, Bug, ExternalLink, Handshake, Layers3, MessageSquare, Play, TriangleAlert,
+} from "lucide-react";
+import { architectureType, isReadinessScore, readinessTier } from "@/lib/readiness";
+import { httpsUrl, isLoophole, profileUrl, type System } from "@/lib/systems";
+import { timeAgo } from "@/lib/time";
+import BuilderAvatar from "./BuilderAvatar";
+import HunterBadge from "./HunterBadge";
+import { MotionAnchor, MotionLink } from "./ui/motion-primitives";
+import StarButton from "./StarButton";
+
+function techLabel(tag: string) {
+  return "#" + tag.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+export function Creator({ system }: { system: System }) {
+  const creator = system.creator;
+  return <div className="creator">
+    <BuilderAvatar profile={creator} />
+    <div className="creator-copy">
+      <div className="creator-line">
+        <strong>{creator?.full_name || creator?.username || "Member"}</strong>
+        {creator && <HunterBadge points={creator.loophole_points} />}
+        <span className="post-time mono" suppressHydrationWarning>· {timeAgo(system.created_at)}</span>
+      </div>
+      <div className="creator-sub">
+        {creator?.username && <Link className="handle mono" href={profileUrl(creator.username)}>@{creator.username}</Link>}
+        {creator && <span className="role">{creator.role_tag}</span>}
+      </div>
+    </div>
+  </div>;
+}
+
+export function Preview({ system, priority = false }: { system: System; priority?: boolean }) {
+  const image = system.demo ? system.thumbnail_url : httpsUrl(system.thumbnail_url);
+  return (
+    <div className="preview">
+      {image ? <Image src={image} alt={system.title + " screenshot"} fill sizes="(max-width: 760px) 100vw, 720px" preload={priority} unoptimized={!system.demo} />
+        : <div className="preview-empty"><Layers3 size={32} /><span>{system.title}</span></div>}
+    </div>
+  );
+}
+
+export function DemoLink({ system }: { system: System }) {
+  const url = system.demo ? system.live_demo_url : httpsUrl(system.live_demo_url);
+  return url ? <MotionAnchor className="button" href={url} target="_blank" rel="noopener noreferrer">
+    Test Live Demo <ArrowUpRight size={16} aria-hidden="true" />
+  </MotionAnchor> : null;
+}
+
+export default function SystemCard({ system, priority, signedIn, onOptimisticStar, onStarError, management }: {
+  system: System;
+  priority?: boolean;
+  signedIn: boolean;
+  onOptimisticStar?: (id: string, starred: boolean) => void;
+  onStarError?: (message: string) => void;
+  management?: ReactNode;
+}) {
+  const loopholes = system.loophole_count
+    ?? system.feedback?.filter(({ category }) => isLoophole(category)).length ?? 0;
+  const comments = system.comment_count ?? system.feedback?.length ?? 0;
+  const score = isReadinessScore(system.readiness_score) ? system.readiness_score : null;
+  const tier = score === null ? null : readinessTier(score);
+  const demoUrl = system.demo ? system.live_demo_url : httpsUrl(system.live_demo_url);
+  const systemUrl = "/system/" + system.id;
+  const canPreview = Boolean(demoUrl || system.sandbox_index_url);
+  const topFinding = system.top_finding ?? system.feedback?.find(
+    ({ category, is_verified }) => is_verified && isLoophole(category),
+  )?.content.trim().split(/\r?\n/, 1)[0]?.slice(0, 180);
+
+  return (
+    <article className="panel system-card post-card">
+      <header className="post-head">
+        <Creator system={system} />
+        <StarButton system={system} signedIn={signedIn} onOptimisticStar={onOptimisticStar} onError={onStarError} />
+      </header>
+      <div className="post-body">
+        <h2 className="post-title"><Link href={systemUrl}>{system.title}</Link></h2>
+        <p className="post-tagline">{system.tagline}</p>
+        <div className="post-badges">
+          {system.collab_open && <span className="status-pill open"><span className="status-dot" />Open for Collab</span>}
+          <span className="chip architecture-pill">{architectureType(system.architecture_type)}</span>
+          {tier
+            ? <span className={"chip readiness-badge readiness-" + tier.tone} title={tier.label}>
+                AI Readiness Score: <span className="mono">{score}%</span>
+              </span>
+            : <span className="chip">Readiness pending</span>}
+        </div>
+        {!!system.tech_stack.length && (
+          <div className="chips post-tech">
+            {system.tech_stack.map((tech) => (
+              <span key={tech} className="chip tech-pill mono" title={tech}>{techLabel(tech)}</span>
+            ))}
+          </div>
+        )}
+        {topFinding && <div className="top-finding" title={topFinding}>
+          <TriangleAlert size={15} aria-hidden="true" />
+          <span><strong>Top Finding:</strong> {topFinding}</span>
+        </div>}
+        <div className="post-preview">
+          <Preview system={system} priority={priority} />
+          {canPreview && (
+            <Link className="preview-launch" href={systemUrl + "#preview-heading"}>
+              <Play size={13} fill="currentColor" aria-hidden="true" />Launch Interactive Sandbox
+            </Link>
+          )}
+        </div>
+      </div>
+
+      <footer className="post-actions">
+        <MotionLink className="post-action" href={systemUrl + "#feedback-board"}>
+          <Bug size={15} aria-hidden="true" />
+          <span>{loopholes} {loopholes === 1 ? "Loophole" : "Loopholes"}</span>
+        </MotionLink>
+        <MotionLink className="post-action" href={systemUrl + "#feedback-board"}>
+          <MessageSquare size={15} aria-hidden="true" />
+          <span>{comments} {comments === 1 ? "Comment" : "Comments"}</span>
+        </MotionLink>
+        <MotionLink className="post-action" href={systemUrl + "#collab"}>
+          <Handshake size={15} aria-hidden="true" /><span>Collab</span>
+        </MotionLink>
+        {demoUrl
+          ? <MotionAnchor className="post-action is-demo" href={demoUrl} target="_blank" rel="noopener noreferrer">
+              <ExternalLink size={15} aria-hidden="true" /><span>Live Demo</span>
+            </MotionAnchor>
+          : system.sandbox_index_url
+            ? <MotionLink className="post-action is-demo" href={systemUrl + "#preview-heading"}>
+                <ExternalLink size={15} aria-hidden="true" /><span>Live Demo</span>
+              </MotionLink>
+            : <span className="post-action is-muted" aria-disabled="true">
+                <ExternalLink size={15} aria-hidden="true" /><span>No Demo</span>
+              </span>}
+      </footer>
+      {management}
+    </article>
+  );
+}
