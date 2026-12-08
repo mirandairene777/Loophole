@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, LogOut, Trophy, UserRound, UserRoundCheck } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -15,6 +15,7 @@ export default function UserMenu({ profile, displayName, guest }: {
   guest: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const [signOutError, signOutAction, signingOut] = useActionState(signOut, "");
   const wrap = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
 
@@ -67,10 +68,11 @@ export default function UserMenu({ profile, displayName, guest }: {
                 <Trophy size={15} aria-hidden="true" />Leaderboard
               </Link>
             </div>
-            <form action={signOut} className="user-menu-signout">
-              <button type="submit" role="menuitem">
-                <LogOut size={15} aria-hidden="true" />Sign out
+            <form action={signOutAction} className="user-menu-signout" aria-busy={signingOut}>
+              <button type="submit" role="menuitem" disabled={signingOut}>
+                <LogOut size={15} aria-hidden="true" />{signingOut ? "Signing out…" : "Sign out on all devices"}
               </button>
+              {signOutError && !signingOut && <p className="error" role="alert">{signOutError}</p>}
             </form>
           </motion.div>
         )}
