@@ -3,6 +3,9 @@
 import { useState, type FormEvent } from "react";
 import { UserRound } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
+import Turnstile from "./Turnstile";
+
+const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
 
 export default function LoginForm({ next, configured, initialError }: {
   next: string; configured: boolean; initialError?: string;
@@ -11,6 +14,15 @@ export default function LoginForm({ next, configured, initialError }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(initialError);
   const [notice, setNotice] = useState("");
+  const [captchaToken, setCaptchaToken] = useState<string>();
+  const [challenge, setChallenge] = useState(0);
+  const authBlocked = busy || !configured || Boolean(siteKey && !captchaToken);
+
+  function renewChallenge() {
+    if (!siteKey) return;
+    setCaptchaToken(undefined);
+    setChallenge((current) => current + 1);
+  }
 
   function callbackUrl() {
     const callback = new URL("/auth/callback", window.location.origin);
@@ -20,6 +32,7 @@ export default function LoginForm({ next, configured, initialError }: {
 
   async function authenticate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (authBlocked) return;
     const data = new FormData(event.currentTarget);
     const email = String(data.get("email")).trim();
     const password = String(data.get("password") ?? "");
@@ -29,7 +42,7 @@ export default function LoginForm({ next, configured, initialError }: {
     try {
       const supabase = createClient();
       if (mode === "magic") {
-        const result = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: callbackUrl() } });
+        const result = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: callbackUrl(), captchaToken } });
         if (result.error) throw result.error;
         setNotice("Check your inbox for your sign-in link.");
         return;
@@ -37,15 +50,17 @@ export default function LoginForm({ next, configured, initialError }: {
       const result = mode === "signup"
         ? await supabase.auth.signUp({ email, password, options: {
             emailRedirectTo: callbackUrl(),
+            captchaToken,
             data: { full_name: String(data.get("full_name")).trim() },
           } })
-        : await supabase.auth.signInWithPassword({ email, password });
+        : await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
       if (result.error) throw result.error;
       if (result.data.session) window.location.assign(next);
       else setNotice("Check your inbox to confirm your account.");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Sign-in failed. Try again.");
     } finally {
+      renewChallenge();
       setBusy(false);
     }
   }
@@ -66,17 +81,19 @@ export default function LoginForm({ next, configured, initialError }: {
   }
 
   async function continueAsGuest() {
+    if (authBlocked) return;
     setBusy(true);
     setError(undefined);
     setNotice("");
 
     try {
-      const { data, error } = await createClient().auth.signInAnonymously();
+      const { data, error } = await createClient().auth.signInAnonymously({ options: { captchaToken } });
       if (error) throw error;
       if (!data.session) throw new Error("Could not start a guest session. Try again.");
       window.location.assign("/");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Guest sign-in failed. Try again.");
+      renewChallenge();
       setBusy(false);
     }
   }
@@ -87,8 +104,9 @@ export default function LoginForm({ next, configured, initialError }: {
       {!configured && <p className="notice">Sign-in becomes available once Supabase is configured.</p>}
       {error && <p role="alert" className="error">{error}</p>}
       {notice && <p role="status" className="notice">{notice}</p>}
+      {configured && siteKey && <Turnstile key={challenge} siteKey={siteKey} onToken={setCaptchaToken} />}
       <div className="guest-signin">
-        <button type="button" className="button primary" disabled={busy || !configured} onClick={continueAsGuest}>
+        <button type="button" className="button primary" disabled={authBlocked} onClick={continueAsGuest}>
           <UserRound size={17} aria-hidden="true" />Continue as Guest (No Email Needed)
         </button>
       </div>
@@ -96,7 +114,7 @@ export default function LoginForm({ next, configured, initialError }: {
         {mode === "signup" && <label>Display name<input name="full_name" autoComplete="name" required maxLength={80} /></label>}
         <label>Email<input name="email" type="email" autoComplete="email" required /></label>
         {mode !== "magic" && <label>Password<input name="password" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={mode === "signup" ? 6 : undefined} required /></label>}
-        <button className="button primary" disabled={busy || !configured}>{mode === "signup" ? "Sign up" : mode === "magic" ? "Email me a link" : "Sign in"}</button>
+        <button className="button primary" disabled={authBlocked}>{mode === "signup" ? "Sign up" : mode === "magic" ? "Email me a link" : "Sign in"}</button>
       </form>
       <div className="oauth">
         <button className="button" disabled={busy || !configured} onClick={() => oauth("google")}>Continue with Google</button>
