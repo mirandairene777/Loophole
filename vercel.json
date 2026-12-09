@@ -1,3 +1,10 @@
 {
-  "crons": [{ "path": "/api/cron/evaluate-monitors", "schedule": "0 0 * * *" }]
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "evaluate-monitors": {
+      "schedule": "0 0 * * *",
+      "path": "/api/cron/evaluate-monitors",
+      "requestMethod": "GET"
+    }
+  }
 }

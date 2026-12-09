@@ -97,7 +97,7 @@ Configure these server-side environment variables:
 | --- | --- |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server access to the Loophole app database |
 | `LOOPHOLE_VAULT_SECRET` | Base64-encoded 32-byte AES key. Retain the same key to read saved PATs. |
-| `CRON_SECRET` | Bearer secret used by the daily Vercel Cron job |
+| `CRON_SECRET` | Bearer secret used by the daily Vercel Schedule |
 | `STRIPE_SECRET_KEY` | Stripe secret key for the deployment environment |
 | `STRIPE_WORKSPACE_PRICE_ID` | Active, flat USD $29 monthly Stripe Price |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret for `/api/stripe/webhook` |
@@ -105,4 +105,4 @@ Configure these server-side environment variables:
 
 Register the Stripe webhook for `checkout.session.completed`, `customer.subscription.updated`, and `customer.subscription.deleted`. Configure the Stripe customer portal for subscription management. Checkout grants access after Stripe confirms the subscription through the signed webhook.
 
-The cron is scheduled for midnight UTC daily for Vercel Hobby compatibility and checks up to 16 due monitors per run. Monitor intervals are minimum gaps between checks. With the daily trigger, even monitors set to 6 or 12 hours are checked at most once per day. Saved manual values supply unavailable meters only during their billing cycle. Scheduled alerts use a 24-hour reservation to suppress duplicate delivery attempts, including timeouts with uncertain delivery. Downgrades pause schedules. Owners can remove a saved token from the Workspace dialog.
+The `evaluate-monitors` Vercel Schedule targets midnight UTC daily and checks up to 16 due monitors per run. It calls the existing bearer-protected GET route. Monitor intervals are minimum gaps between checks. With the daily trigger, even monitors set to 6 or 12 hours are checked at most once per day. Saved manual values supply unavailable meters only during their billing cycle. Scheduled alerts use a 24-hour reservation to suppress duplicate delivery attempts, including timeouts with uncertain delivery. Downgrades pause schedules. Owners can remove a saved token from the Workspace dialog.
