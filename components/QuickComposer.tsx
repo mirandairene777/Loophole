@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { GraduationCap, Handshake, Link2, PenSquare, Upload } from "lucide-react";
+import { Activity, FileCode2, Link2, PenSquare, Upload } from "lucide-react";
 import { loginUrl } from "@/lib/navigation";
 import type { Profile } from "@/lib/systems";
 import BuilderAvatar from "./BuilderAvatar";
 import { MotionLink } from "./ui/motion-primitives";
 
 const actions = [
-  { label: "Upload Build ZIP", icon: Upload },
-  { label: "Live URL", icon: Link2 },
-  { label: "Request Collab", icon: Handshake },
-  { label: "Thesis Prep", icon: GraduationCap },
+  { label: "Upload Build ZIP", icon: Upload, href: "/post#build-zip" },
+  { label: "Live URL / API", icon: Link2, href: "/post#live-url" },
+  { label: "Paste Schema / SQL", icon: FileCode2, href: "/audit" },
+  { label: "Usage & Cost Guard", icon: Activity, href: "/billing" },
 ] as const;
 
 export default function QuickComposer({ profile, signedIn }: { profile: Profile | null; signedIn: boolean }) {
@@ -19,7 +19,7 @@ export default function QuickComposer({ profile, signedIn }: { profile: Profile 
       <div className="composer-row">
         <BuilderAvatar profile={profile} size={36} />
         <Link className="composer-input" href={postUrl}>
-          Got a localhost build or thesis system? Share it for a loophole check...
+          Got a system, repo, schema, or architecture to stress-test?
         </Link>
         <Link className="composer-post" href={postUrl} aria-label="Create a post">
           <PenSquare size={15} aria-hidden="true" />
@@ -27,8 +27,8 @@ export default function QuickComposer({ profile, signedIn }: { profile: Profile 
         </Link>
       </div>
       <div className="composer-actions">
-        {actions.map(({ label, icon: Icon }) => (
-          <MotionLink key={label} className="composer-action" href={postUrl}>
+        {actions.map(({ label, icon: Icon, href }) => (
+          <MotionLink key={label} className="composer-action" href={!signedIn && href.startsWith("/post") ? loginUrl(href) : href}>
             <Icon size={14} aria-hidden="true" />{label}
           </MotionLink>
         ))}

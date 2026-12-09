@@ -114,7 +114,7 @@ export default function PostForm() {
         <textarea id="schema-or-flow" name="schema_or_flow" rows={7} maxLength={maxSchemaLength} spellCheck={false} />
         <small>Sent to Gemini for the audit. Keep credentials and real data out of the schema. Audit findings are visible on the system page.</small>
       </details>
-      <div className="build-drop" onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
+      <div id="build-zip" className="build-drop scroll-mt-24" onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
         event.preventDefault();
         if (!busy && event.dataTransfer.files[0]) setBuildZip(event.dataTransfer.files[0]);
       }}>
@@ -129,7 +129,7 @@ export default function PostForm() {
           }}>Remove build</button>
         </div>}
       </div>
-      <label>Live demo URL<input name="live_demo_url" type="url" maxLength={2048} placeholder="https://" />
+      <label id="live-url" className="scroll-mt-24">Live demo URL<input name="live_demo_url" type="url" maxLength={2048} placeholder="https://" />
         <small>Use your hosted demo as an alternative to a ZIP.</small>
       </label>
       <label>Screenshot<input type="file" name="thumbnail" accept={Object.keys(imageExtensions).join(",")} /><small>JPG, PNG, WebP, or GIF, up to 4 MB.</small></label>

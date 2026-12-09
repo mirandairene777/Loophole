@@ -42,6 +42,7 @@ body {
 a { color: inherit; text-decoration: none; }
 button { cursor: pointer; font-family: inherit; }
 button:disabled { cursor: default; opacity: 0.5; }
+select option, select optgroup { background-color: var(--surface); color: var(--text); }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 h1, h2, h3 { margin: 0; font-weight: 600; line-height: 1.25; letter-spacing: -0.01em; }
 p { margin: 0; color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; }
@@ -239,6 +240,22 @@ p { margin: 0; color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; 
   min-width: 0;
 }
 .center-feed { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.home-layout.tool-layout { grid-template-columns: 16rem minmax(0, 1fr); }
+.tool-content { min-width: 0; }
+.audit-workbench { container-type: inline-size; }
+@container (min-width: 64rem) {
+  .audit-grid { grid-template-columns: minmax(0, 1fr) minmax(36rem, 1.35fr); }
+}
+.mobile-tools { display: none; }
+.rail-tool-button { text-align: left; }
+.tool-header { padding: 16px; }
+.tool-code { font-family: var(--font-mono); }
+.tool-dialog {
+  position: fixed; inset: 0; margin: auto;
+  width: min(48rem, calc(100% - 2rem)); max-height: 90vh;
+  overflow: auto; color: var(--text); box-shadow: var(--shadow-lg);
+}
+.tool-dialog::backdrop { background: rgba(1, 4, 9, 0.7); }
 .rail-nav { display: grid; gap: 1px; }
 .rail-link {
   position: relative; display: flex; align-items: center; gap: 8px;
@@ -325,8 +342,7 @@ p { margin: 0; color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; 
 .composer-row { display: flex; align-items: center; gap: 8px; }
 .composer-input {
   display: flex; align-items: center; flex: 1; min-width: 0;
-  min-height: 32px; padding: 0 12px;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  min-height: 32px; padding: 5px 12px;
   border: 1px solid var(--border); border-radius: 999px;
   background: var(--bg); color: var(--muted); font-size: 12px;
 }
@@ -852,6 +868,11 @@ button.social-count:hover { color: var(--blue); text-decoration: underline; }
 @media (max-width: 899px) {
   .home-layout { grid-template-columns: minmax(0, 48rem); padding-top: 16px; }
   .left-rail { display: none; }
+  .home-layout.tool-layout { grid-template-columns: minmax(0, 1fr); }
+  .mobile-tools {
+    display: flex; gap: 4px; overflow-x: auto; padding-block: 8px 2px;
+  }
+  .mobile-tools .rail-link { flex: 0 0 auto; white-space: nowrap; }
   .mobile-starred { display: inline-flex; align-items: center; gap: 4px; }
   .mobile-tech { display: flex; flex-wrap: wrap; padding-inline: 0; }
   .nav-search { display: none; }

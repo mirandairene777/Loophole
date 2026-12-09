@@ -2,11 +2,10 @@
 
 import { useEffect, useOptimistic, useState } from "react";
 import Link from "next/link";
-import {
-  Bug, GraduationCap, Handshake, Rss, Star, Trophy, UserRound, UsersRound,
-} from "lucide-react";
+import { Star, Trophy, UserRound } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import QuickComposer from "@/components/QuickComposer";
+import AppShell, { feedCategories as categories, feedStacks as railTech, stackLabel } from "@/components/AppShell";
 import SystemCard from "@/components/SystemCard";
 import { useDemoStars } from "@/components/StarButton";
 import { GlowingSystemCard, MotionButton, SlidingFilterTabs } from "@/components/ui/motion-primitives";
@@ -23,15 +22,6 @@ export type FeedQuery = {
   sort?: string | string[];
 };
 
-const categories = [
-  { id: "all", label: "All", icon: Rss },
-  { id: "loophole", label: "Needs Audit", icon: Bug },
-  { id: "collab", label: "Collab Open", icon: Handshake },
-  { id: "thesis", label: "Defense Prep", icon: GraduationCap },
-  { id: "following", label: "Following", icon: UsersRound },
-] as const;
-
-const railTech = ["Next.js", "Supabase", "Unity", "Python", "Laravel", "React", "PHP"];
 const allTech = [...new Set([...featuredTech, ...railTech])];
 const sorts = [
   { id: "newest", label: "Newest" },
@@ -59,10 +49,6 @@ function feedUrl(filters: Filters) {
   if (filters.sort !== "newest") params.set("sort", filters.sort);
   filters.tech.forEach((tag) => params.append("tech", tag));
   return params.size ? "/?" + params.toString() : "/";
-}
-
-function tagSlug(tag: string) {
-  return tag.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
 export default function HomeWorkspace({ systems, viewer, signedIn, initialQuery, followingIds, children }: {
@@ -175,9 +161,8 @@ export default function HomeWorkspace({ systems, viewer, signedIn, initialQuery,
   };
 
   return (
-    <div className="home-layout">
-      <aside className="left-rail w-64" aria-label="Feed navigation">
-        <nav className="rail-nav">
+    <AppShell active="/" rightRail={children} sidebar={<>
+        <nav className="rail-nav" aria-label="Feed categories">
           <LayoutGroup id="rail-nav">
             {categories.map(({ id, label, icon: Icon }) => {
               const active = filters.filter === id;
@@ -222,15 +207,15 @@ export default function HomeWorkspace({ systems, viewer, signedIn, initialQuery,
                     ...filters,
                     tech: active ? filters.tech.filter((value) => value !== tag) : [...filters.tech, tag],
                   })}>
-                  #{tagSlug(tag)} · {stackCounts.get(tag.toLowerCase()) ?? 0}
+                  #{stackLabel(tag)} · {stackCounts.get(tag.toLowerCase()) ?? 0}
                 </MotionButton>
               );
             })}
           </div>
         </div>
-      </aside>
-
-      <section className="center-feed flex-1 max-w-3xl" aria-label="Systems feed">
+      </>}>
+      <section className="center-feed flex-1 max-w-3xl" aria-labelledby="showcase-title">
+        <h1 id="showcase-title" className="sr-only">System Showcase</h1>
         <QuickComposer profile={viewer} signedIn={signedIn} />
 
         <div className="feed-tabs-row">
@@ -269,7 +254,7 @@ export default function HomeWorkspace({ systems, viewer, signedIn, initialQuery,
                   ...filters,
                   tech: active ? filters.tech.filter((value) => value !== tag) : [...filters.tech, tag],
                 })}>
-                #{tagSlug(tag)} · {stackCounts.get(tag.toLowerCase()) ?? 0}
+                #{stackLabel(tag)} · {stackCounts.get(tag.toLowerCase()) ?? 0}
               </MotionButton>
             );
           })}
@@ -308,7 +293,6 @@ export default function HomeWorkspace({ systems, viewer, signedIn, initialQuery,
         </div>
       </section>
 
-      <aside className="right-rail w-80" aria-label="Community highlights">{children}</aside>
-    </div>
+    </AppShell>
   );
 }

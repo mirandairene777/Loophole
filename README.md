@@ -54,3 +54,55 @@ Unlisted systems are omitted from the feed and public builder listings. Direct l
 5. Check sign-in, an unlisted project link, and a ZIP preview after deployment. If using large WebGL files, ensure the project’s Storage file-size limit allows them.
 
 Run `npm run build` to create the production build and `npm start` to serve it.
+## Static RLS checks in CI
+
+Loophole replays SQL files in timestamp order and evaluates the final RLS policy state for `anon` and `authenticated`. The CLI reads local files and runs without database credentials.
+
+```sh
+npx loophole-check
+npx loophole-check supabase/migrations --strict
+npx loophole-check path/to/schema.sql --json
+```
+
+The default scan uses `supabase/migrations` when it exists and otherwise scans the current tree for SQL files. Point the CLI at a specific schema dump when your repository contains multiple independent schemas. Exit code `1` means a blocking finding, `2` means an input or analysis error, and `0` means the scan passed. Critical findings block by default. Strict mode also blocks logic gaps.
+
+To adopt the gate in a repository with existing findings, save and commit `.loophole-baseline.json` from a trusted revision.
+
+```sh
+npx loophole-check --save-baseline
+npx loophole-check --strict --baseline .loophole-baseline.json
+```
+
+The GitHub Actions template in `.github/workflows/loophole-rls.yml` checks migration changes and reads the baseline from the pull request’s base revision. The analyzer’s **CI / CLI** dialog also provides the template.
+
+`npx loophole-check --fix` writes a timestamped migration when the analyzer can propose a patch. The command still reports the input schema’s findings. Review the generated SQL before applying it, especially entries marked with a placeholder ownership column. Static analysis covers the policy definitions in the input. Include the starting schema when scanning migrations that reference existing tables. Effective access also depends on grants, role inheritance, and SQL executed dynamically.
+
+To build the CLI from this checkout, run `npm ci` and then `npm run build:cli`. The workspace produces the `loophole-check` npm package. Other repositories can use the bare `npx` command once that package is published, or install a tarball produced with `npm pack --workspace loophole-check`.
+
+## Billing & Burn-Rate Predictor
+
+Open **Usage & Cost Guard** at `/billing` for the spike demo or the manual CSV/JSON template. Manual snapshots accept cycle dates, current usage, and optional seven-day and 24-hour deltas. Enter combined uncached egress, cached egress, Free database size or Pro provisioned disk, current file storage, and cycle-to-date Auth MAUs. For the two size meters, JSON also accepts `averageToDate` to improve the cycle-average cost estimate.
+
+For a one-time Supabase scan, use a project-scoped PAT with `project_admin_read`, `analytics_usage_read`, `database_read`, and `infra_disk_config_read` for Pro provisioned disk. The scan retrieves available size measurements and request activity. Supply egress and MAU billing totals and your actual cycle dates in manual mode. Loophole uses the PAT for the submitted scan and does not persist it.
+
+Slack and Discord webhook tests are available on demand. For a signed-in generic JSON webhook test or scheduled delivery, configure the exact trusted HTTPS hostname in the server-only `BILLING_WEBHOOK_HOSTS` environment variable as a comma-separated list.
+
+## Pro Workspace deployment
+
+Apply both migrations in `supabase/migrations` to the Loophole app database. **Workspace history** on `/billing` opens the dialog for shared history and checkout. Use **Enable scheduled alerts** on the same page to configure a monitor. A workspace owner adds existing Loophole accounts by their account IDs. Saving an RLS audit from `/audit` shares the submitted SQL with the workspace.
+
+Configure these server-side environment variables:
+
+| Variable | Purpose |
+| --- | --- |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server access to the Loophole app database |
+| `LOOPHOLE_VAULT_SECRET` | Base64-encoded 32-byte AES key. Retain the same key to read saved PATs. |
+| `CRON_SECRET` | Bearer secret used by the daily Vercel Cron job |
+| `STRIPE_SECRET_KEY` | Stripe secret key for the deployment environment |
+| `STRIPE_WORKSPACE_PRICE_ID` | Active, flat USD $29 monthly Stripe Price |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret for `/api/stripe/webhook` |
+| `LOOPHOLE_APP_URL` | Canonical deployment URL for Stripe return links |
+
+Register the Stripe webhook for `checkout.session.completed`, `customer.subscription.updated`, and `customer.subscription.deleted`. Configure the Stripe customer portal for subscription management. Checkout grants access after Stripe confirms the subscription through the signed webhook.
+
+The cron is scheduled for midnight UTC daily for Vercel Hobby compatibility and checks up to 16 due monitors per run. Monitor intervals are minimum gaps between checks. With the daily trigger, even monitors set to 6 or 12 hours are checked at most once per day. Saved manual values supply unavailable meters only during their billing cycle. Scheduled alerts use a 24-hour reservation to suppress duplicate delivery attempts, including timeouts with uncertain delivery. Downgrades pause schedules. Owners can remove a saved token from the Workspace dialog.

@@ -1,0 +1,21 @@
+{
+  "name": "loophole-check",
+  "version": "0.1.0",
+  "description": "Static PostgreSQL and Supabase row-level security checks for migrations, schema dumps, and CI",
+  "keywords": ["postgresql", "supabase", "rls", "row-level-security", "sql", "ci"],
+  "type": "module",
+  "bin": {
+    "loophole-check": "./dist/cli/bin/loophole-check.js"
+  },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build"
+  },
+  "engines": {"node": ">=22"},
+  "license": "ISC",
+  "publishConfig": { "access": "public" },
+  "dependencies": {
+    "pgsql-ast-parser": "^12.0.2"
+  }
+}

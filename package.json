@@ -1,11 +1,18 @@
 {
   "name": "loophole-app",
   "version": "1.0.0",
-  "description": "",
+  "description": "Loophole is a community showcase for student and developer systems. Browse projects, try live demos, and leave feedback for system creators.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "build:cli": "npm run build --workspace loophole-check && npm rebuild loophole-check"
+  },
+  "workspaces": [
+    "cli"
+  ],
+  "bin": {
+    "loophole-check": "./cli/dist/cli/bin/loophole-check.js"
   },
   "keywords": [],
   "author": "",
@@ -21,8 +28,11 @@
     "lucide-react": "^1.89.0",
     "motion": "^15.0.2",
     "next": "^16.5.1",
+    "pgsql-ast-parser": "^12.0.2",
+    "playwright": "^1.65.2",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "stripe": "^23.3.0"
   },
   "private": true,
   "devDependencies": {
@@ -32,5 +42,17 @@
     "@types/react-dom": "^19.3.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
-  }
+  },
+  "main": "index.js",
+  "directories": {
+    "lib": "lib"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mirandairene777/Loophole.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mirandairene777/Loophole/issues"
+  },
+  "homepage": "https://github.com/mirandairene777/Loophole#readme"
 }

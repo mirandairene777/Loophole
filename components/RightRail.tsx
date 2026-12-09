@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowUpRight, Trophy } from "lucide-react";
+import { ArrowUpRight, Terminal, Trophy } from "lucide-react";
+import CliSetupModal from "@/src/components/CliSetupModal";
 import BuilderAvatar from "./BuilderAvatar";
 import HunterBadge from "./HunterBadge";
 import { MotionLink } from "./ui/motion-primitives";
@@ -55,6 +56,11 @@ export default function RightRail({ builders }: { builders: LeaderboardEntry[] }
           ))}
         </ol>
         <MotionLink className="rail-cta" href="/post">Share a system <ArrowUpRight size={13} /></MotionLink>
+      </section>
+      <section className="rail-card" aria-labelledby="local-cli-heading">
+        <header className="rail-card-head"><h2 id="local-cli-heading"><Terminal size={14} aria-hidden="true" />Local CLI Tool</h2></header>
+        <p className="rail-empty">Check SQL migrations locally or block RLS regressions in CI.</p>
+        <CliSetupModal buttonClassName="rail-cta" trigger={<>CLI &amp; CI setup <ArrowUpRight size={13} aria-hidden="true" /></>} />
       </section>
     </>
   );
