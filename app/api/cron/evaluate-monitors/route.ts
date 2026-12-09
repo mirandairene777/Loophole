@@ -76,16 +76,24 @@ export async function GET(request: Request) {
       throw new BillingRequestError(401, "Unauthorized.");
     }
     const admin = workspaceAdmin();
-    const { data, error } = await admin.rpc("claim_loophole_monitors", { p_limit: 16 });
-    if (error) throw new BillingRequestError(503, "Due monitors could not be loaded.");
-    const monitors: ClaimedMonitor[] = data ?? [];
-    const outcomes = [];
-    for (let index = 0; index < monitors.length; index += 8) {
-      outcomes.push(...await Promise.all(monitors.slice(index, index + 8).map((monitor) => checkMonitor(admin, monitor))));
+    const outcomes: Awaited<ReturnType<typeof checkMonitor>>[] = [];
+    let guestCleanup: { deleted: number; deferred: number };
+    try {
+      const { data, error } = await admin.rpc("claim_loophole_monitors", { p_limit: 16 });
+      if (error) throw new BillingRequestError(503, "Due monitors could not be loaded.");
+      const monitors: ClaimedMonitor[] = data ?? [];
+      for (let index = 0; index < monitors.length; index += 8) {
+        outcomes.push(...await Promise.all(monitors.slice(index, index + 8).map((monitor) => checkMonitor(admin, monitor))));
+      }
+    } finally {
+      const { data, error } = await admin.rpc("cleanup_expired_guests");
+      if (error) throw new BillingRequestError(503, "Expired guest accounts could not be cleaned up.");
+      guestCleanup = data;
     }
     return billingJson({
       checked: outcomes.length, sent: outcomes.filter(({ sent }) => sent).length,
       errors: outcomes.filter(({ status }) => status === "error").length,
+      guestsDeleted: guestCleanup.deleted, guestsDeferred: guestCleanup.deferred,
     });
   } catch (error) {
     return billingError(error);

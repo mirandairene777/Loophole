@@ -30,7 +30,7 @@ export default function ClaimForm({ initialError }: { initialError?: string }) {
   return (
     <>
       <h1>Claim your guest account</h1>
-      <p>Link an email to keep your systems, feedback, and points when you switch devices.</p>
+      <p>Link an email to keep your account, post systems, and retain your feedback and points. The daily cleanup removes unclaimed guest accounts older than 24 hours.</p>
       <form onSubmit={claim} className="fields">
         <label>Email<input name="email" type="email" autoComplete="email" required /></label>
         <button className="button primary" disabled={busy}>{busy ? "Sending…" : "Send confirmation link"}</button>

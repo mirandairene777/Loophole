@@ -1,28 +1,21 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { UserRound } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
-import Turnstile from "./Turnstile";
+import TurnstileWidget, { type TurnstileWidgetHandle } from "@/src/components/TurnstileWidget";
 
-const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim();
-
-export default function LoginForm({ next, configured, initialError }: {
-  next: string; configured: boolean; initialError?: string;
+export default function LoginForm({ next, configured, initialError, guestSiteKey }: {
+  next: string; configured: boolean; initialError?: string; guestSiteKey?: string;
 }) {
   const [mode, setMode] = useState<"signin" | "signup" | "magic">("signin");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(initialError);
   const [notice, setNotice] = useState("");
   const [captchaToken, setCaptchaToken] = useState<string>();
-  const [challenge, setChallenge] = useState(0);
-  const authBlocked = busy || !configured || Boolean(siteKey && !captchaToken);
-
-  function renewChallenge() {
-    if (!siteKey) return;
-    setCaptchaToken(undefined);
-    setChallenge((current) => current + 1);
-  }
+  const turnstile = useRef<TurnstileWidgetHandle>(null);
+  const guestPending = useRef(false);
+  const authBlocked = busy || !configured;
 
   function callbackUrl() {
     const callback = new URL("/auth/callback", window.location.origin);
@@ -42,7 +35,7 @@ export default function LoginForm({ next, configured, initialError }: {
     try {
       const supabase = createClient();
       if (mode === "magic") {
-        const result = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: callbackUrl(), captchaToken } });
+        const result = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: callbackUrl() } });
         if (result.error) throw result.error;
         setNotice("Check your inbox for your sign-in link.");
         return;
@@ -50,17 +43,15 @@ export default function LoginForm({ next, configured, initialError }: {
       const result = mode === "signup"
         ? await supabase.auth.signUp({ email, password, options: {
             emailRedirectTo: callbackUrl(),
-            captchaToken,
             data: { full_name: String(data.get("full_name")).trim() },
           } })
-        : await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
+        : await supabase.auth.signInWithPassword({ email, password });
       if (result.error) throw result.error;
       if (result.data.session) window.location.assign(next);
       else setNotice("Check your inbox to confirm your account.");
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Sign-in failed. Try again.");
     } finally {
-      renewChallenge();
       setBusy(false);
     }
   }
@@ -81,20 +72,33 @@ export default function LoginForm({ next, configured, initialError }: {
   }
 
   async function continueAsGuest() {
-    if (authBlocked) return;
+    if (authBlocked || !guestSiteKey || !captchaToken || guestPending.current) return;
+    guestPending.current = true;
     setBusy(true);
     setError(undefined);
     setNotice("");
 
+    let signedIn = false;
     try {
-      const { data, error } = await createClient().auth.signInAnonymously({ options: { captchaToken } });
+      const response = await fetch("/api/auth/guest-verification", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ captchaToken }),
+      });
+      if (!response.ok) throw new Error("Guest verification couldn’t be completed. Try again.");
+      const { proof } = await response.json();
+      if (typeof proof !== "string") throw new Error("Guest verification couldn’t be completed. Try again.");
+      const { data, error } = await createClient().auth.signInAnonymously({
+        options: { captchaToken, data: { loophole_guest_proof: proof } },
+      });
       if (error) throw error;
       if (!data.session) throw new Error("Could not start a guest session. Try again.");
-      window.location.assign("/");
+      signedIn = true;
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Guest sign-in failed. Try again.");
-      renewChallenge();
-      setBusy(false);
+    } finally {
+      turnstile.current?.reset();
+      guestPending.current = false;
+      if (signedIn) window.location.assign("/");
+      else setBusy(false);
     }
   }
 
@@ -104,9 +108,9 @@ export default function LoginForm({ next, configured, initialError }: {
       {!configured && <p className="notice">Sign-in becomes available once Supabase is configured.</p>}
       {error && <p role="alert" className="error">{error}</p>}
       {notice && <p role="status" className="notice">{notice}</p>}
-      {configured && siteKey && <Turnstile key={challenge} siteKey={siteKey} onToken={setCaptchaToken} />}
       <div className="guest-signin">
-        <button type="button" className="button primary" disabled={authBlocked} onClick={continueAsGuest}>
+        {configured && <TurnstileWidget ref={turnstile} siteKey={guestSiteKey} onToken={setCaptchaToken} />}
+        <button type="button" className="button primary" disabled={authBlocked || !guestSiteKey || !captchaToken} onClick={continueAsGuest}>
           <UserRound size={17} aria-hidden="true" />Continue as Guest (No Email Needed)
         </button>
       </div>
