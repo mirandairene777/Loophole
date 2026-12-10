@@ -8,7 +8,7 @@ export type WorkspaceIntent = { kind: "history"; workspaceId?: string }
   | { kind: "billing"; snapshot: UsageSnapshot; projectName?: string }
   | { kind: "schedule"; projectRef: string; projectName: string; planTier: PlanTier; threshold: number; webhookUrl: string; baseline?: UsageSnapshot };
 
-interface Workspace { id: string; name: string; plan: "free" | "pro"; role: "owner" | "member"; subscription_status: string }
+interface Workspace { id: string; name: string; plan: "free" | "indie" | "pro"; role: "owner" | "member"; subscription_status: string }
 interface History { id: string; project_name: string; snapshot_type: "rls_audit" | "billing_forecast"; critical_count: number; projected_overage_usd: number; created_at: string }
 interface Monitor {
   id: string; project_ref: string; project_name: string; schedule_enabled: boolean; has_saved_token: boolean;
@@ -41,6 +41,7 @@ export default function WorkspaceDialog({ intent, signedIn, onClose }: { intent:
   const [status, setStatus] = useState("");
   const workspace = workspaces.find((entry) => entry.id === selected);
   const pro = workspace?.plan === "pro";
+  const paid = pro || workspace?.plan === "indie";
   const owner = workspace?.role === "owner";
 
   function request<T>(action: string, payload: object = {}, id = selected) {
@@ -54,7 +55,7 @@ export default function WorkspaceDialog({ intent, signedIn, onClose }: { intent:
   }
 
   async function loadWorkspace(entry?: Workspace) {
-    if (entry?.plan === "pro") { await loadHistory(entry.id); return; }
+    if (entry && entry.plan !== "free") { await loadHistory(entry.id); return; }
     setHistory([]);
     setMonitors(entry?.role === "owner" ? (await request<{ monitors: Monitor[] }>("monitors", {}, entry.id)).monitors : []);
   }
@@ -93,10 +94,26 @@ export default function WorkspaceDialog({ intent, signedIn, onClose }: { intent:
     });
   }
 
-  function checkout(mode: "upgrade" | "portal") {
+  function checkout(plan: "indie" | "pro" | "portal") {
     void perform(async () => {
-      const { url } = await send<{ url: string }>("/api/stripe/checkout", { workspaceId: selected, mode });
-      window.location.assign(url);
+      const result = await send<{ url: string } | { priceId: string; customData: Record<string, string> }>("/api/paddle/checkout", {
+        workspaceId: selected, mode: plan === "portal" ? "portal" : "upgrade", plan,
+      });
+      if ("url" in result) {
+        window.location.assign(result.url);
+        return;
+      }
+      const token = process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN;
+      const environment = process.env.NEXT_PUBLIC_PADDLE_ENV;
+      if (!token || (environment !== "sandbox" && environment !== "production")) throw new Error("Workspace checkout is unavailable.");
+      const { initializePaddle } = await import("@paddle/paddle-js");
+      const paddle = await initializePaddle({ token, environment });
+      if (!paddle) throw new Error("Checkout could not be loaded. Try again.");
+      const successUrl = new URL("/billing", window.location.origin);
+      successUrl.searchParams.set("workspace", selected);
+      dialog.current?.close();
+      paddle.Checkout.open({ items: [{ priceId: result.priceId, quantity: 1 }], customData: result.customData,
+        settings: { displayMode: "overlay", successUrl: successUrl.toString() } });
     });
   }
 
@@ -137,17 +154,21 @@ export default function WorkspaceDialog({ intent, signedIn, onClose }: { intent:
     <dialog ref={dialog} onClose={onClose} aria-labelledby="workspace-dialog-title"
       className="panel tool-dialog">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] p-4">
-        <h2 id="workspace-dialog-title" className="text-sm font-semibold">{pro ? workspace.name : "Upgrade to Pro Workspace · $29/mo"}</h2>
+        <h2 id="workspace-dialog-title" className="text-sm font-semibold">{workspace?.name ?? "Workspace plans"}</h2>
         <form method="dialog"><button type="submit" className={button}>Close</button></form>
       </header>
       <div className="grid gap-5 p-4 sm:p-5">
-        {!pro && <div className="grid gap-3 sm:grid-cols-2">
+        {!pro && <div className="grid gap-3 sm:grid-cols-3">
           <section className="border border-[var(--border)] p-3 text-xs leading-6">
             <h3 className="font-semibold text-[var(--text)]">FREE · $0</h3>
             <p className="text-[var(--muted)]">Unlimited static RLS audits, local CLI and CI, on-demand billing forecasts, and manual webhook tests.</p>
           </section>
+          <section className="border border-[var(--border)] p-3 text-xs leading-6">
+            <h3 className="font-semibold text-[var(--text)]">INDIE · $9/MO</h3>
+            <p className="text-[var(--muted)]">Save and revisit audit reports and billing forecasts in your workspace.</p>
+          </section>
           <section className="border border-[var(--blue-border)] p-3 text-xs leading-6">
-            <h3 className="font-semibold text-[var(--green)]">PRO WORKSPACE · $29/MO</h3>
+            <h3 className="font-semibold text-[var(--green)]">TEAM · $29/MO</h3>
             <p className="text-[var(--text)]">Scheduled Supabase checks, automatic Slack and Discord alerts, encrypted PAT vault, and shared audit and forecast history.</p>
           </section>
         </div>}
@@ -161,7 +182,12 @@ export default function WorkspaceDialog({ intent, signedIn, onClose }: { intent:
               }}>{workspaces.map((entry) => <option key={entry.id} value={entry.id}>{entry.name} · {entry.plan.toUpperCase()}</option>)}</select>
             </label>}
             <button type="button" disabled={busy} className={button} onClick={() => perform(() => loadList())}>Refresh</button>
-            {workspace && owner && <button type="button" disabled={busy} className="button primary" onClick={() => checkout(pro ? "portal" : "upgrade")}>{pro ? "Manage billing" : "Upgrade to Pro Workspace"}</button>}
+            {workspace && owner && (workspace.subscription_status !== "inactive" && workspace.subscription_status !== "canceled" ? (
+              <button type="button" disabled={busy} className="button primary" onClick={() => checkout("portal")}>Manage Subscription</button>
+            ) : <>
+              <button type="button" disabled={busy} className="button primary" onClick={() => checkout("indie")}>Upgrade to Indie ($9/mo)</button>
+              <button type="button" disabled={busy} className="button primary" onClick={() => checkout("pro")}>Upgrade to Team ($29/mo)</button>
+            </>)}
             {workspace && !owner && !pro && <p className="text-xs text-[var(--muted)]">The workspace owner manages the subscription.</p>}
           </div>
           <form onSubmit={create} className="flex flex-wrap items-end gap-2">
@@ -170,12 +196,12 @@ export default function WorkspaceDialog({ intent, signedIn, onClose }: { intent:
           </form>
           {accountId && <p className="break-all text-[11px] text-[var(--muted)]">Your account ID for workspace sharing · {accountId}</p>}
 
-          {pro && <>
+          {paid && <>
             {(intent.kind === "rls" || intent.kind === "billing") && <form onSubmit={saveSnapshot} className="flex flex-wrap items-end gap-2">
               <label className={label}>Project name<input name="project" maxLength={120} required className={input} defaultValue={intent.kind === "billing" ? intent.projectName : ""} /></label>
               <button type="submit" disabled={busy} className="button primary">Save snapshot</button>
             </form>}
-            {intent.kind === "schedule" && (owner ? <form onSubmit={saveSchedule} className="grid gap-3 border border-[var(--border)] p-3">
+            {intent.kind === "schedule" && (pro && owner ? <form onSubmit={saveSchedule} className="grid gap-3 border border-[var(--border)] p-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className={label}>Supabase project ref<input name="ref" defaultValue={intent.projectRef} pattern="[a-z0-9]{20}" required className={input} /></label>
                 <label className={label}>Project name<input name="project" defaultValue={intent.projectName} maxLength={120} className={input} /></label>
@@ -187,8 +213,8 @@ export default function WorkspaceDialog({ intent, signedIn, onClose }: { intent:
               {intent.baseline && <label className="flex items-center gap-2 text-xs"><input type="checkbox" name="baseline" defaultChecked />Use the current manual snapshot as this cycle’s baseline</label>}
               <p className="text-[11px] text-[var(--muted)]">Checks are scheduled daily at midnight UTC. Loophole encrypts this PAT. Leave it blank to reuse the saved token for this project.</p>
               <button type="submit" disabled={busy} className="button primary justify-self-start">Enable scheduled alerts</button>
-            </form> : <p className="text-xs text-[var(--muted)]">The workspace owner manages scheduled monitors.</p>)}
-            {owner && <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => {
+            </form> : <p className="text-xs text-[var(--muted)]">{pro ? "The workspace owner manages scheduled monitors." : "Scheduled monitors require Team."}</p>)}
+            {pro && owner && <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => {
               event.preventDefault();
               const form = event.currentTarget;
               const userId = new FormData(form).get("account");

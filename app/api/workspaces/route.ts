@@ -62,7 +62,7 @@ export async function POST(request: Request) {
       requireOwner(workspace, user.id);
       return billingJson({ monitors: await listMonitors(admin, workspace.id) });
     }
-    requirePro(workspace);
+    if (workspace.plan === "free") throw new BillingRequestError(402, "Upgrade to Indie or Team to use workspace history.");
     if (input.action === "history") {
       const { data: history, error } = await admin.from("project_snapshots")
         .select("id,project_name,snapshot_type,critical_count,projected_overage_usd,created_at")
@@ -78,6 +78,7 @@ export async function POST(request: Request) {
       return billingJson({ summary: data.summary_json });
     }
     if (input.action === "add_member") {
+      requirePro(workspace);
       requireOwner(workspace, user.id);
       if (!isUuid(input.userId) || input.userId === user.id) throw new BillingRequestError(400, "Enter a teammate’s Loophole account ID.");
       const { error } = await admin.from("workspace_members").upsert({ workspace_id: workspace.id, user_id: input.userId, role: "member" },
@@ -109,10 +110,11 @@ export async function POST(request: Request) {
         p_summary: summary, p_critical: critical, p_overage: overage,
       });
       if (error) throw new BillingRequestError(503, "The snapshot could not be saved.");
-      if (!data) throw new BillingRequestError(402, "Upgrade to Pro Workspace to save history.");
+      if (!data) throw new BillingRequestError(402, "Upgrade to Indie or Team to save history.");
       return billingJson({ saved: true }, 201);
     }
     if (input.action === "schedule") {
+      requirePro(workspace);
       requireOwner(workspace, user.id);
       const { projectRef, planTier, threshold, accessToken } = input;
       if (!isProjectRef(projectRef) || !isPlanTier(planTier) || typeof threshold !== "number" || !Number.isInteger(threshold)

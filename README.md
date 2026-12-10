@@ -95,12 +95,14 @@ Configure these server-side environment variables:
 | `SUPABASE_SERVICE_ROLE_KEY` | Server access to the Loophole app database |
 | `LOOPHOLE_VAULT_SECRET` | Base64-encoded 32-byte AES key. Retain the same key to read saved PATs. |
 | `CRON_SECRET` | Bearer secret used by the daily Vercel Schedule |
-| `STRIPE_SECRET_KEY` | Stripe secret key for the deployment environment |
-| `STRIPE_WORKSPACE_PRICE_ID` | Active, flat USD $29 monthly Stripe Price |
-| `STRIPE_WEBHOOK_SECRET` | Signing secret for `/api/stripe/webhook` |
-| `LOOPHOLE_APP_URL` | Canonical deployment URL for Stripe return links |
+| `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` | Paddle client-side token for the target environment |
+| `NEXT_PUBLIC_PADDLE_ENV` | `sandbox` for sandbox testing or `production` for live billing |
+| `PADDLE_API_KEY` | Server-only key with customer portal access |
+| `PADDLE_WEBHOOK_SECRET` | Server-only signing secret for `/api/paddle/webhook` |
+| `PADDLE_INDIE_PRICE_ID` | Recurring Indie price, US$9 per month |
+| `PADDLE_TEAM_PRICE_ID` | Recurring Team price, US$29 per month |
 
-Register the Stripe webhook for `checkout.session.completed`, `customer.subscription.updated`, and `customer.subscription.deleted`. Configure the Stripe customer portal for subscription management. Checkout grants access after Stripe confirms the subscription through the signed webhook.
+Register `/api/paddle/webhook` for Paddle's `subscription.created`, `subscription.activated`, `subscription.updated`, `subscription.canceled`, `subscription.past_due`, `subscription.paused`, and `subscription.resumed` events. Set Paddle's default payment link and submit the exact Loophole hostname for domain review. Checkout grants access only after a signed webhook. Paddle sandbox settings cannot activate billing on the production Vercel deployment. Existing Stripe identifiers are retained for historical records. Migrate any running Stripe subscriptions before retiring their webhook.
 
 The `evaluate-monitors` Vercel Schedule targets midnight UTC daily. Each monitor is eligible once per UTC day. The bearer-protected worker claims up to six batches of eight within its time budget and reports how many monitors remain pending. Existing monitors move to the daily cadence when the daily monitor migration is applied. Saved manual values supply unavailable meters only during their billing cycle. Scheduled alerts retry a confirmed Slack or Discord rate limit once when the provider's delay fits within three seconds. Other confirmed rejections can be reevaluated on the next daily check. Unconfirmed delivery attempts retain a 24-hour reservation. Workspace owners can see the latest delivery status and remove saved tokens. Downgrades pause schedules.
 

@@ -102,6 +102,23 @@ begin
     raise exception 'Stripe downgrade left a monitor active';
   end if;
 
+  perform public.apply_loophole_paddle_subscription(workspace_id, owner_id, 'ctm_fixture', 'sub_paddle', 'active', 'indie', '2026-12-10T00:01:00Z');
+  if (select plan from public.workspaces where id = workspace_id) <> 'indie'
+    or public.save_loophole_snapshot(workspace_id, owner_id, 'Fixture', 'billing_forecast', '{}', 0, 0) is null then
+    raise exception 'Paddle Indie did not grant workspace history';
+  end if;
+  perform public.apply_loophole_paddle_subscription(workspace_id, owner_id, 'ctm_fixture', 'sub_paddle', 'active', 'pro', '2026-12-10T00:02:00Z');
+  if (select plan from public.workspaces where id = workspace_id) <> 'pro' then
+    raise exception 'Paddle Team did not grant Pro';
+  end if;
+  update public.billing_monitors set schedule_enabled = true where id = monitor.id;
+  perform public.apply_loophole_paddle_subscription(workspace_id, owner_id, 'ctm_fixture', 'sub_paddle', 'past_due', 'free', '2026-12-10T00:03:00Z');
+  perform public.apply_loophole_paddle_subscription(workspace_id, owner_id, 'ctm_fixture', 'sub_paddle', 'active', 'pro', '2026-12-10T00:02:00Z');
+  if (select plan from public.workspaces where id = workspace_id) <> 'free'
+    or (select schedule_enabled from public.billing_monitors where id = monitor.id) then
+    raise exception 'Past-due Paddle subscription retained access or stale events restored it';
+  end if;
+
   if not public.take_loophole_request_quota('{"b":1}') then
     raise exception 'First quota request was denied';
   end if;
