@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   try {
     const input = await readBillingRequest(request);
     const { mode, projectRef } = input;
-    if (mode !== "test") throw new BillingRequestError(402, "Manage saved and scheduled alerts in Pro Workspace.");
+    if (mode !== "test") throw new BillingRequestError(400, "Choose test alert mode.");
     if (typeof projectRef !== "string" || !/^[a-zA-Z0-9_-]{1,64}$/.test(projectRef)) throw new BillingRequestError(400, "Enter a project reference.");
     const threshold = input.threshold ?? 80;
     if (typeof threshold !== "number" || !Number.isInteger(threshold) || threshold < 50 || threshold > 95) {

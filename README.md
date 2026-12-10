@@ -16,7 +16,7 @@ Phase 2 uses Supabase Realtime Broadcast. Enable Realtime and allow public chann
 
 Keep **Allow anonymous sign-ins** and **Enable CAPTCHA protection** off in Supabase Auth. Use the Email, Google, and GitHub providers for member sign-in. Visitors can browse the showcase and use the analyzer and billing predictor without an account.
 
-Apply the migrations in `supabase/migrations` in order after the base schema. If **Before User Created** is already configured with `public.verify_guest_signup`, the migration keeps that endpoint available and makes it reject anonymous signup. The daily monitor schedule continues to clean up previously created anonymous accounts and reports deferred deletions.
+Apply the migrations in `supabase/migrations` in order after the base schema. If **Before User Created** is already configured with `public.verify_guest_signup`, the migration keeps that endpoint available and makes it reject anonymous signup. The daily maintenance schedule continues to clean up previously created anonymous accounts and reports deferred deletions.
 
 System creators can delete comments on their own systems. Each account can post one feedback comment every 20 seconds across all systems, even if a creator removes its last comment. Points earned before moderation stay with the builder.
 
@@ -82,30 +82,14 @@ Open **Usage & Cost Guard** at `/billing` for the spike demo or the manual CSV/J
 
 For a one-time Supabase scan, use a project-scoped PAT with `project_admin_read`, `analytics_usage_read`, `database_read`, and `infra_disk_config_read` for Pro provisioned disk. The scan retrieves available size measurements and request activity. Supply egress and MAU billing totals and your actual cycle dates in manual mode. Loophole uses the PAT for the submitted scan and does not persist it.
 
-Slack and Discord webhook tests are available on demand. For a signed-in generic JSON webhook test or scheduled delivery, configure the exact trusted HTTPS hostname in the server-only `BILLING_WEBHOOK_HOSTS` environment variable as a comma-separated list.
+Slack and Discord webhook tests are available on demand. For a signed-in generic JSON webhook test, configure the exact trusted HTTPS hostname in the server-only `BILLING_WEBHOOK_HOSTS` environment variable as a comma-separated list.
 
-## Pro Workspace deployment
+## Free workspaces
 
-Apply the migrations in `supabase/migrations` in order after the base schema. **Workspace history** on `/billing` opens the dialog for shared history and checkout. Use **Enable scheduled alerts** on the same page to configure a monitor. A workspace owner adds existing Loophole accounts by their account IDs. Saving an RLS audit from `/audit` shares the submitted SQL with the workspace.
+Signed-in developers can save audit and forecast snapshots in **Workspace history**. Workspace owners can share them with existing Loophole accounts using account IDs. Saving an audit shares the submitted SQL with the workspace. Billing forecasts and webhook tests run on demand.
 
-Configure these server-side environment variables:
+Set the server-only Supabase service role key for workspace operations and set `CRON_SECRET` for daily guest and quota cleanup.
 
-| Variable | Purpose |
-| --- | --- |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server access to the Loophole app database |
-| `LOOPHOLE_VAULT_SECRET` | Base64-encoded 32-byte AES key. Retain the same key to read saved PATs. |
-| `CRON_SECRET` | Bearer secret used by the daily Vercel Schedule |
-| `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` | Paddle client-side token for the target environment |
-| `NEXT_PUBLIC_PADDLE_ENV` | `sandbox` for sandbox testing or `production` for live billing |
-| `PADDLE_API_KEY` | Server-only key with customer portal access |
-| `PADDLE_WEBHOOK_SECRET` | Server-only signing secret for `/api/paddle/webhook` |
-| `PADDLE_INDIE_PRICE_ID` | Recurring Indie price, US$9 per month |
-| `PADDLE_TEAM_PRICE_ID` | Recurring Team price, US$29 per month |
-
-Register `/api/paddle/webhook` for Paddle's `subscription.created`, `subscription.activated`, `subscription.updated`, `subscription.canceled`, `subscription.past_due`, `subscription.paused`, and `subscription.resumed` events. Set Paddle's default payment link and submit the exact Loophole hostname for domain review. Checkout grants access only after a signed webhook. Paddle sandbox settings cannot activate billing on the production Vercel deployment. Existing Stripe identifiers are retained for historical records. Migrate any running Stripe subscriptions before retiring their webhook.
-
-The `evaluate-monitors` Vercel Schedule targets midnight UTC daily. Each monitor is eligible once per UTC day. The bearer-protected worker claims up to six batches of eight within its time budget and reports how many monitors remain pending. Existing monitors move to the daily cadence when the daily monitor migration is applied. Saved manual values supply unavailable meters only during their billing cycle. Scheduled alerts retry a confirmed Slack or Discord rate limit once when the provider's delay fits within three seconds. Other confirmed rejections can be reevaluated on the next daily check. Unconfirmed delivery attempts retain a 24-hour reservation. Workspace owners can see the latest delivery status and remove saved tokens. Downgrades pause schedules.
-
-The shared request quota migration is required before deploying this version. AI requests, test alerts, checkout, and workspace actions use shared Postgres counters. If the counters are unavailable, feedback can proceed without AI screening and the other operations return a temporary availability error.
+The shared request quota migration is required before deploying this version. AI requests, test alerts, and workspace actions use shared Postgres counters. If the counters are unavailable, feedback can proceed without AI screening and the other operations return a temporary availability error.
 
 The pull request workflow builds the app, runs the webhook retry tests, and applies the database schema to a disposable local Supabase stack before running role, billing, and quota checks. To run the database checks yourself, start an empty local Supabase project and run `bash supabase/check-local.sh` with `psql` available.

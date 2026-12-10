@@ -279,16 +279,12 @@ export default function BillingPredictor({ onWorkspace }: { onWorkspace: (intent
           <div className="grid gap-4 p-4">
             <div className="grid gap-3 md:grid-cols-[1fr_2fr_1fr]">
               <label className="grid gap-1 text-xs">Alert project reference<input className={field} value={alertProject} onChange={(event) => setAlertProject(event.target.value)} maxLength={64} /></label>
-              <label className="grid gap-1 text-xs">Slack / Discord Webhook URL<input className={field} type="password" autoComplete="off" placeholder="https://…" value={webhookUrl} onChange={(event) => setWebhookUrl(event.target.value)} maxLength={2048} /></label>
+              <label className="grid gap-1 text-xs">Webhook URL<input className={field} type="password" autoComplete="off" placeholder="https://…" value={webhookUrl} onChange={(event) => setWebhookUrl(event.target.value)} maxLength={2048} /></label>
               <label className="grid gap-1 text-xs">Quota threshold · {threshold}%<input aria-label="Quota threshold" type="range" min={50} max={95} value={threshold} onChange={(event) => setThreshold(Number(event.target.value))} className="accent-[var(--accent)]" /></label>
             </div>
             {thresholdResource && <p role="status" className="text-xs text-[var(--yellow)]">{billingMetrics[thresholdResource.key].label} meets the {threshold}% alert threshold.</p>}
             <div className="flex flex-wrap gap-2">
               <button type="button" disabled={alertBusy || !webhookUrl.trim() || !alertProject.trim()} className={button} onClick={runAlert}>Send test alert</button>
-              <button type="button" className="button primary" onClick={() => onWorkspace({ kind: "schedule",
-                projectRef: /^[a-z0-9]{20}$/.test(alertProject.trim()) ? alertProject.trim() : "",
-                projectName: source === "supabase" ? projectName : "", planTier: plan, threshold, webhookUrl,
-                baseline: source === "manual" ? activeSnapshot : undefined })}>Enable scheduled alerts</button>
             </div>
             {alertStatus && <p role="status" className="text-xs text-[var(--text)]">{alertStatus}</p>}
           </div>

@@ -103,6 +103,23 @@ async function generateJson({ instruction, payload, schema, maxOutputTokens, tim
   }
 }
 
+export async function generateSchemaDiff(before: string, after: string) {
+  const value = await generateJson({
+    instruction: `${safeReview}
+Compare the before and after PostgreSQL schemas. Summarize changes to tables, columns,
+constraints, grants, and row-level security. Call out possible migration and compatibility
+risks supported by the submitted SQL and name the affected objects. Return concise plain
+text with no raw schema dumps, sensitive values, or executable instructions.`,
+    payload: { before, after },
+    schema: { type: "object", required: ["summary"], properties: { summary: { type: "string" } } },
+    maxOutputTokens: 2048,
+    timeout: 25_000,
+  });
+  const summary = isRecord(value) && typeof value.summary === "string" ? value.summary.trim() : "";
+  if (!summary) throw new AiRequestError(502, "Gemini returned an empty schema comparison. Try again.");
+  return summary;
+}
+
 export async function generateAudit(
   system: SystemBrief,
   community: CommunityFinding[],

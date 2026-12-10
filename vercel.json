@@ -1,9 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "schedules": {
-    "evaluate-monitors": {
+    "maintenance": {
       "schedule": "0 0 * * *",
-      "path": "/api/cron/evaluate-monitors",
+      "path": "/api/cron/maintenance",
       "requestMethod": "GET"
     }
   }

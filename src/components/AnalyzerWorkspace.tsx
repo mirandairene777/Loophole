@@ -12,7 +12,7 @@ export default function AnalyzerWorkspace({ signedIn, tool }: { signedIn: boolea
     if (workspaceId) setIntent({ kind: "history", workspaceId });
   }, []);
   return <div className="tool-content">
-    {tool === "audit" ? <RlsAnalyzer onWorkspace={setIntent} /> : <BillingPredictor onWorkspace={setIntent} />}
+    {tool === "audit" ? <RlsAnalyzer signedIn={signedIn} onWorkspace={setIntent} /> : <BillingPredictor onWorkspace={setIntent} />}
     {intent && <WorkspaceDialog intent={intent} signedIn={signedIn} onClose={() => setIntent(null)} />}
   </div>;
 }

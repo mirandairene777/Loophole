@@ -5,7 +5,6 @@ import { isConfigured } from "@/utils/supabase/config";
 import { BillingRequestError } from "./billing-http";
 
 export type WorkspaceRole = "owner" | "member";
-export type WorkspacePlan = "free" | "indie" | "pro";
 
 export function workspaceAdmin() {
   const client = createServiceClient();
@@ -31,7 +30,7 @@ export async function workspaceAccess(admin: ReturnType<typeof workspaceAdmin>, 
     .eq("workspace_id", workspaceId).eq("user_id", userId).maybeSingle();
   if (membership.error) throw new BillingRequestError(503, "The workspace could not be loaded.");
   if (!membership.data) throw new BillingRequestError(404, "The workspace could not be found.");
-  const workspace = await admin.from("workspaces").select("id,owner_id,name,plan,stripe_subscription_id,paddle_customer_id,paddle_subscription_id,subscription_status")
+  const workspace = await admin.from("workspaces").select("id,owner_id")
     .eq("id", workspaceId).single();
   if (workspace.error) throw new BillingRequestError(503, "The workspace could not be loaded.");
   return { ...workspace.data, role: membership.data.role as WorkspaceRole };
@@ -39,8 +38,4 @@ export async function workspaceAccess(admin: ReturnType<typeof workspaceAdmin>, 
 
 export function requireOwner(workspace: { role: WorkspaceRole; owner_id: string }, userId: string) {
   if (workspace.role !== "owner" || workspace.owner_id !== userId) throw new BillingRequestError(403, "Only the workspace owner can do that.");
-}
-
-export function requirePro(workspace: { plan: string }) {
-  if (workspace.plan !== "pro") throw new BillingRequestError(402, "Upgrade to Team to use this feature.");
 }

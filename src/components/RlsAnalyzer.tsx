@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { WorkspaceIntent } from "./WorkspaceDialog";
 import { analyzeRlsSchema, operations, roles, type CellState } from "../lib/rls-analyzer";
 
@@ -68,11 +68,14 @@ function HighlightedSql({ sql }: { sql: string }) {
   });
 }
 
-export default function RlsAnalyzer({ onWorkspace }: { onWorkspace: (intent: WorkspaceIntent) => void }) {
+export default function RlsAnalyzer({ signedIn, onWorkspace }: { signedIn: boolean; onWorkspace: (intent: WorkspaceIntent) => void }) {
   const [sql, setSql] = useState(example);
   const [analyzedSql, setAnalyzedSql] = useState(example);
   const [result, setResult] = useState(() => analyzeRlsSchema(example));
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const [diffOpen, setDiffOpen] = useState(false);
+  const [diffBusy, setDiffBusy] = useState(false);
+  const [diffResult, setDiffResult] = useState("");
   const gutter = useRef<HTMLDivElement>(null);
   const editor = useRef<HTMLTextAreaElement>(null);
   const patchOutput = useRef<HTMLPreElement>(null);
@@ -102,6 +105,29 @@ export default function RlsAnalyzer({ onWorkspace }: { onWorkspace: (intent: Wor
   function changeSql(value: string) {
     setSql(value);
     setCopyState("idle");
+  }
+
+  async function compareSchemas(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const before = new FormData(event.currentTarget).get("before");
+    setDiffBusy(true);
+    setDiffResult("");
+    try {
+      const response = await fetch("/api/ai/schema-diff", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ before, after: sql }),
+      });
+      const result = await response.json();
+      if (!response.ok || typeof result.summary !== "string") {
+        throw new Error(typeof result.error === "string" ? result.error : "The comparison could not finish.");
+      }
+      setDiffResult(result.summary);
+    } catch (error) {
+      setDiffResult(error instanceof Error ? error.message : "The comparison could not finish.");
+    } finally {
+      setDiffBusy(false);
+    }
   }
 
   function goToLine(line: number) {
@@ -139,10 +165,24 @@ export default function RlsAnalyzer({ onWorkspace }: { onWorkspace: (intent: Wor
         </div>
         <div className="flex flex-wrap gap-2">
           <button className={button} onClick={() => changeSql(example)} type="button">Load example</button>
+          <button className={button} onClick={() => onWorkspace({ kind: "history" })} type="button">Workspace history</button>
           <button className="button primary" onClick={() => onWorkspace({ kind: "rls", sql })} type="button" disabled={pending || !sql.trim() || Boolean(error)}>Save to workspace history</button>
+          {signedIn ? <button className={button} onClick={() => setDiffOpen(!diffOpen)} type="button"
+            aria-expanded={diffOpen} aria-controls="schema-diff">AI Schema Diff</button>
+            : <a className={button} href="/login">Sign in for AI Schema Diff</a>}
           <button className={button} onClick={() => changeSql("")} type="button" disabled={!sql}>Clear</button>
         </div>
       </header>
+
+      <form id="schema-diff" hidden={!diffOpen} onSubmit={compareSchemas} className="panel mt-4 space-y-3 p-4">
+        <label className="block text-sm font-semibold" htmlFor="previous-schema">Previous PostgreSQL schema</label>
+        <p className="text-xs text-[var(--muted)]">Gemini compares this schema with the current editor. Keep credentials and private data out of both inputs.</p>
+        <textarea id="previous-schema" name="before" required maxLength={40_000} rows={6} spellCheck={false}
+          disabled={diffBusy} className="w-full rounded border border-[var(--border)] bg-[var(--bg)] p-3 font-mono text-sm" />
+        <button className={button} type="submit" disabled={diffBusy || !sql.trim() || sql.length > 40_000}>Compare schemas</button>
+        {sql.length > 40_000 && <p className="text-xs">Limit the current schema to 40,000 characters to compare it.</p>}
+        <p role="status" className="whitespace-pre-wrap text-sm">{diffBusy ? "Comparing schemas…" : diffResult}</p>
+      </form>
 
       <div className="audit-grid grid items-start gap-4 pt-4">
         <div className={panel}>

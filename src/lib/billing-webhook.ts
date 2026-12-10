@@ -58,18 +58,3 @@ export async function sendBillingWebhook(target: ReturnType<typeof billingWebhoo
     throw new BillingDeliveryError("delivery_unconfirmed");
   }
 }
-
-export async function sendScheduledBillingWebhook(target: ReturnType<typeof billingWebhook>, projectRef: string,
-  resource: ResourceForecast, threshold: number, claimIsActive: () => Promise<boolean>) {
-  const send = () => sendBillingWebhook(target, projectRef, resource, threshold, false);
-  try {
-    await send();
-  } catch (error) {
-    if (!(error instanceof BillingDeliveryError) || error.reason !== "rate_limited") throw error;
-    const delay = error.retryAfterMs ?? 1000;
-    if (delay > 3000) throw error;
-    await new Promise((resolve) => setTimeout(resolve, delay));
-    if (!await claimIsActive()) throw error;
-    await send();
-  }
-}

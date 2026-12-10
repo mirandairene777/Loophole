@@ -14,7 +14,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <nav aria-label="Legal" className="flex flex-wrap gap-3">
         <Link className="underline underline-offset-4" href="/terms">Terms</Link>
         <Link className="underline underline-offset-4" href="/privacy">Privacy</Link>
-        <Link className="underline underline-offset-4" href="/refund">Refunds</Link>
       </nav>
     </footer>
   </body></html>;

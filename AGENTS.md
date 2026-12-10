@@ -2,7 +2,7 @@
 
 ## Architecture & Safety Rules
 
-- **Stack** — Next.js (App Router + TypeScript), Tailwind CSS, Supabase (PostgreSQL + RLS + Auth Hooks), Vercel (Hosting + Cron), Stripe, and `loophole-check` CLI.
+- **Stack** — Next.js (App Router + TypeScript), Tailwind CSS, Supabase (PostgreSQL + RLS + Auth Hooks), Vercel (Hosting + Schedules), and `loophole-check` CLI.
 - **Secrets hygiene** — Never print, log, or echo secret values from `.env.local` or Vercel environment variables. Read keys only inside server or test scripts when verifying endpoints.
 - **RLS gate** — Any change to `supabase/migrations/*.sql` must pass `npx loophole-check supabase/migrations --strict` with zero blocking findings before pushing to production.
 
