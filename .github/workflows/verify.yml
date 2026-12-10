@@ -3,7 +3,7 @@ on:
   pull_request:
   push:
     branches:
-      - feat/hardening-v2
+      - main
 
 permissions:
   contents: read
