@@ -11,23 +11,25 @@ const hooks = registerHooks({
     return nextResolve(specifier, context);
   },
 });
-const { sendScheduledBillingWebhook } = await import("../src/lib/billing-webhook.ts");
+const { sendBillingWebhook } = await import("../src/lib/billing-webhook.ts");
 const { calculateBurnTrajectory, spikeDemo } = await import("../src/lib/billing-predictor.ts");
 hooks.deregister();
 
 const slack = { provider: "slack", url: new URL("https://hooks.slack.com/services/T/B/token") };
 const resource = calculateBurnTrajectory(spikeDemo()).resources[0];
-const send = (target = slack, claimIsActive = async () => true) =>
-  sendScheduledBillingWebhook(target, "fixture", resource, 80, claimIsActive);
+const send = (target = slack) => sendBillingWebhook(target, "fixture", resource, 80, true);
 
-test("retries a confirmed rate limit once", async (t) => {
-  const statuses = [429, 200];
-  const fetch = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: statuses.shift() }));
+test("sends a Slack test alert", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 200 }));
   await send();
-  assert.equal(fetch.mock.callCount(), 2);
+  assert.equal(fetch.mock.callCount(), 1);
+  const [url, options] = fetch.mock.calls[0].arguments;
+  assert.equal(url.href, slack.url.href);
+  assert.equal(options.method, "POST");
+  assert.match(JSON.parse(options.body).text, /TEST.*Project fixture/);
 });
 
-test("defers rate limits beyond the worker's retry budget", async (t) => {
+test("reports rate limits without retrying a manual test", async (t) => {
   const fetch = t.mock.method(globalThis, "fetch", async () =>
     new Response(null, { status: 429, headers: { "Retry-After": "60" } }));
   await assert.rejects(send(), { reason: "rate_limited" });
@@ -46,8 +48,13 @@ test("does not assume an arbitrary JSON endpoint rejected delivery", async (t) =
   assert.equal(fetch.mock.callCount(), 1);
 });
 
-test("does not retry after the worker loses its claim", async (t) => {
-  const fetch = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 429 }));
-  await assert.rejects(send(slack, async () => false), { reason: "rate_limited" });
+test("sends the billing.test event to JSON destinations", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 204 }));
+  await send({ provider: "json", url: new URL("https://example.test/webhook") });
   assert.equal(fetch.mock.callCount(), 1);
+  const [, options] = fetch.mock.calls[0].arguments;
+  const payload = JSON.parse(options.body);
+  assert.equal(payload.event, "billing.test");
+  assert.equal(payload.projectRef, "fixture");
+  assert.equal(payload.threshold, 80);
 });
