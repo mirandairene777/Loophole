@@ -1,0 +1,390 @@
+.speedometer {
+  --cluster-bg: #0d1117;
+  --cluster-panel: #161b22;
+  --cluster-border: #30363d;
+  --cluster-text: #e6edf3;
+  --cluster-muted: #9da7b3;
+  --cluster-blue: #58a6ff;
+  display: grid;
+  gap: 16px;
+  color: var(--cluster-text);
+}
+
+.header, .footnote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.header h1 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  line-height: 1.18;
+}
+
+.header p, .controls > p, .footnote p, .projection, .webhook p {
+  color: var(--cluster-muted);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+
+.header p {
+  margin-top: 6px;
+}
+
+.header button, .footnote button {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.resources {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.resource {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 11px 12px;
+  background: var(--cluster-panel);
+  border: 1px solid var(--cluster-border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.resource:has(:checked) {
+  border-color: var(--cluster-blue);
+  background: #112339;
+}
+
+.resource:hover, .scenarios button:hover {
+  border-color: var(--cluster-muted);
+}
+
+.resource svg {
+  flex-shrink: 0;
+  color: var(--cluster-blue);
+}
+
+.resource strong, .scenarios strong {
+  display: block;
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.resource small, .scenarios small {
+  display: block;
+  font-size: .75rem;
+  color: var(--cluster-muted);
+}
+
+.cluster {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.instrument, .controls, .webhook {
+  min-width: 0;
+  border: 1px solid var(--cluster-border);
+  border-radius: 12px;
+  background: var(--cluster-panel);
+}
+
+.instrument {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 16px 16px;
+  background: radial-gradient(ellipse at 50% 39%, #1c242d, var(--cluster-bg) 66%);
+  text-align: center;
+}
+
+.instrument h2, .controls h2, .scenarios h3 {
+  font-size: .9rem;
+  font-weight: 650;
+}
+
+.dialWrap {
+  width: min(100%, 440px);
+  position: relative;
+}
+
+.dial {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tickLabel {
+  fill: var(--cluster-muted);
+  font: 600 11px ui-monospace, monospace;
+}
+
+.digital {
+  position: absolute;
+  inset: 73% 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.digital strong {
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  line-height: 1;
+  letter-spacing: -.07em;
+}
+
+.digital strong span {
+  margin-left: 4px;
+  color: var(--cluster-muted);
+  font-size: .57em;
+}
+
+.digital > span {
+  color: var(--cluster-muted);
+  font-size: .75rem;
+}
+
+.condition, .scenarios button {
+  --zone: #69d384;
+}
+
+.condition[data-tone="caution"], .scenarios button[data-tone="caution"] {
+  --zone: #e3b341;
+}
+
+.condition[data-tone="redline"], .scenarios button[data-tone="redline"] {
+  --zone: #ff7b72;
+}
+
+.condition {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  border: 1px solid color-mix(in srgb, var(--zone) 32%, transparent);
+  background: color-mix(in srgb, var(--zone) 12%, transparent);
+  color: var(--zone);
+  font: 700 .7rem ui-monospace, monospace;
+  text-transform: uppercase;
+}
+
+.condition i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.projection {
+  margin: 8px 0 18px;
+}
+
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.readouts > div {
+  display: grid;
+  align-content: space-between;
+  gap: 7px;
+  border: 1px solid var(--cluster-border);
+  border-radius: 8px;
+  background: var(--cluster-panel);
+  padding: 9px 6px;
+}
+
+.readouts dt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--cluster-muted);
+  font-size: .62rem;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+
+.readouts dt svg {
+  flex-shrink: 0;
+}
+
+.readouts dd, .sliderLabel output {
+  font: 700 .85rem ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  padding: 18px;
+}
+
+.controls > p {
+  margin-top: 4px;
+}
+
+.sliderGroup {
+  margin: 16px 0 0;
+}
+
+.sliderLabel, .rangeEnds {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: .82rem;
+}
+
+.sliderLabel output {
+  background: var(--cluster-bg);
+  border: 1px solid var(--cluster-border);
+  padding: 4px 7px;
+  border-radius: 5px;
+}
+
+.sliderGroup input {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 14px 0 10px;
+  border-radius: 99px;
+  background: linear-gradient(var(--cluster-blue), var(--cluster-blue)) no-repeat #343f4b;
+  cursor: pointer;
+}
+
+.sliderGroup input::-webkit-slider-thumb {
+  appearance: none;
+  width: 19px;
+  height: 19px;
+  border: 2px solid var(--cluster-bg);
+  border-radius: 50%;
+  background: #b4d7ff;
+  box-shadow: 0 0 0 1px var(--cluster-blue);
+}
+
+.sliderGroup input::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--cluster-bg);
+  border-radius: 50%;
+  background: #b4d7ff;
+  box-shadow: 0 0 0 1px var(--cluster-blue);
+}
+
+.rangeEnds {
+  color: var(--cluster-muted);
+  font-size: .72rem;
+}
+
+.scenarios {
+  display: grid;
+  gap: 7px;
+  border-top: 1px solid var(--cluster-border);
+  margin-top: 16px;
+  padding-top: 12px;
+}
+
+.scenarios button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  text-align: left;
+  border: 1px solid var(--cluster-border);
+  border-radius: 6px;
+  background: var(--cluster-bg);
+}
+
+.scenarios button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--zone) 55%, var(--cluster-border));
+  background: color-mix(in srgb, var(--zone) 8%, var(--cluster-bg));
+}
+
+.scenarioIcon {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  color: var(--zone);
+  background: color-mix(in srgb, var(--zone) 13%, transparent);
+}
+
+.resource:has(:focus-visible), .speedometer :is(button, input, summary, a):focus-visible {
+  outline: 2px solid var(--cluster-blue);
+  outline-offset: 3px;
+}
+
+.footnote p {
+  flex: 1 1 320px;
+  font-size: .78rem;
+}
+
+.footnote a {
+  color: var(--cluster-blue);
+  text-decoration: underline;
+}
+
+.webhook {
+  padding: 12px 16px;
+}
+
+.webhook summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: .85rem;
+}
+
+.webhook summary svg {
+  display: inline;
+  vertical-align: text-bottom;
+  margin: 0 3px;
+}
+
+.webhook form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: .8rem;
+}
+
+.webhook input {
+  width: min(100%, 340px);
+  padding: 6px 9px;
+  border: 1px solid var(--cluster-border);
+  border-radius: 6px;
+  background: var(--cluster-bg);
+}
+
+@media (max-width: 1080px) {
+  .resources { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cluster { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .readouts dt svg { display: none; }
+  .readouts dd { font-size: .74rem; }
+  .instrument, .controls { padding: 12px; }
+  .resource { padding: 8px; gap: 6px; }
+  .resource strong { font-size: .75rem; }
+  .condition { margin-top: 14px; }
+}

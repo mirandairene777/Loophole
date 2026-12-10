@@ -76,11 +76,9 @@ The GitHub Actions template in `.github/workflows/loophole-rls.yml` checks migra
 
 To build the CLI from this checkout, run `npm ci` and then `npm run build:cli`. The workspace produces the `loophole-check` npm package. Other repositories can use the bare `npx` command once that package is published, or install a tarball produced with `npm pack --workspace loophole-check`.
 
-## Billing & Burn-Rate Predictor
+## Free-Tier Speedometer
 
-Open **Usage & Cost Guard** at `/billing` for the spike demo or the manual CSV/JSON template. Manual snapshots accept cycle dates, current usage, and optional seven-day and 24-hour deltas. Enter combined uncached egress, cached egress, Free database size or Pro provisioned disk, current file storage, and cycle-to-date Auth MAUs. For the two size meters, JSON also accepts `averageToDate` to improve the cycle-average cost estimate.
-
-For a one-time Supabase scan, use a project-scoped PAT with `project_admin_read`, `analytics_usage_read`, `database_read`, and `infra_disk_config_read` for Pro provisioned disk. The scan retrieves available size measurements and request activity. Supply egress and MAU billing totals and your actual cycle dates in manual mode. Loophole uses the PAT for the submitted scan and does not persist it.
+Open **Free-Tier Speedometer** at `/billing` to estimate whether a Supabase project will reach its free limit. Choose bandwidth, database storage, file storage, or active users. Set the amount used and the current day, or pick a sample scenario. The gauge projects the same daily pace over a 30-day month. Signed-in developers can save the estimate to workspace history.
 
 Slack and Discord webhook tests are available on demand. For a signed-in generic JSON webhook test, configure the exact trusted HTTPS hostname in the server-only `BILLING_WEBHOOK_HOSTS` environment variable as a comma-separated list.
 

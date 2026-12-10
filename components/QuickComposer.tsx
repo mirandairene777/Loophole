@@ -9,7 +9,7 @@ const actions = [
   { label: "Upload Build ZIP", icon: Upload, href: "/post#build-zip" },
   { label: "Live URL / API", icon: Link2, href: "/post#live-url" },
   { label: "Paste Schema / SQL", icon: FileCode2, href: "/audit" },
-  { label: "Usage & Cost Guard", icon: Activity, href: "/billing" },
+  { label: "Free-Tier Speedometer", icon: Activity, href: "/billing" },
 ] as const;
 
 export default function QuickComposer({ profile, signedIn }: { profile: Profile | null; signedIn: boolean }) {

@@ -18,7 +18,7 @@ export function stackLabel(tag: string) {
 const tools = [
   { href: "/", label: "Feed", icon: Rss },
   { href: "/audit", label: "Policy & Schema Audit", icon: ShieldCheck },
-  { href: "/billing", label: "Usage & Cost Guard", icon: Activity },
+  { href: "/billing", label: "Free-Tier Speedometer", icon: Activity },
 ] as const;
 
 type ActiveTool = (typeof tools)[number]["href"];

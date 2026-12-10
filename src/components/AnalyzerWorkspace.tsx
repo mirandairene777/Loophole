@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import BillingPredictor from "./BillingPredictor";
+import LimitSpeedometer from "./LimitSpeedometer";
 import RlsAnalyzer from "./RlsAnalyzer";
 import WorkspaceDialog, { type WorkspaceIntent } from "./WorkspaceDialog";
 
@@ -12,7 +12,7 @@ export default function AnalyzerWorkspace({ signedIn, tool }: { signedIn: boolea
     if (workspaceId) setIntent({ kind: "history", workspaceId });
   }, []);
   return <div className="tool-content">
-    {tool === "audit" ? <RlsAnalyzer signedIn={signedIn} onWorkspace={setIntent} /> : <BillingPredictor onWorkspace={setIntent} />}
+    {tool === "audit" ? <RlsAnalyzer signedIn={signedIn} onWorkspace={setIntent} /> : <LimitSpeedometer onWorkspace={setIntent} />}
     {intent && <WorkspaceDialog intent={intent} signedIn={signedIn} onClose={() => setIntent(null)} />}
   </div>;
 }
