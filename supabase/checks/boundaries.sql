@@ -1,8 +1,10 @@
 begin;
 
-set local role supabase_auth_admin;
 do $$
 begin
+  if not has_function_privilege('supabase_auth_admin', 'public.verify_guest_signup(jsonb)', 'execute') then
+    raise exception 'Supabase Auth cannot call the signup hook';
+  end if;
   if public.verify_guest_signup('{"user":{"is_anonymous":true}}') #>> '{error,http_code}' is distinct from '403' then
     raise exception 'Anonymous signup was not rejected';
   end if;
@@ -11,7 +13,6 @@ begin
   end if;
 end;
 $$;
-reset role;
 
 insert into auth.users (id, email, is_anonymous) values
   ('11111111-1111-4111-8111-111111111111', 'owner@example.test', false),
