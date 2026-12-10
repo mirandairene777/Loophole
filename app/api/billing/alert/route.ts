@@ -18,7 +18,9 @@ export async function POST(request: Request) {
     const target = billingWebhook(input.webhookUrl);
     if (target.provider === "json") await workspaceUser();
     const destination = createHash("sha256").update(target.url.origin + target.url.pathname).digest("hex");
-    if (!takeAiQuota("billing-test:global", 30) || !takeAiQuota(`billing-test:${destination}`, 2)) {
+    const quota = await takeAiQuota({ "billing-test:global": 30, [`billing-test:destination:${destination}`]: 2 });
+    if (quota === null) throw new BillingRequestError(503, "Test alerts are temporarily unavailable.");
+    if (!quota) {
       throw new BillingRequestError(429, "Wait a minute before sending another test alert.");
     }
     let snapshot;

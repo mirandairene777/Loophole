@@ -30,7 +30,9 @@ export async function POST(request: Request) {
     const session = client ? await client.auth.getUser() : null;
     const userId = session?.data.user?.id;
     const bucket = userId ? "user:" + userId : "visitor:" + visitorBucket(request);
-    if (!takeAiQuota("panel:" + bucket, 10) || !takeAiQuota("panel:total", 60)) {
+    const quota = await takeAiQuota({ ["panel:" + bucket]: 10, "panel:total": 60 });
+    if (quota === null) throw new AiRequestError(503, "The simulator is temporarily unavailable.");
+    if (!quota) {
       throw new AiRequestError(429, "The simulator has reached its request limit. Try again in a minute.", 60);
     }
 

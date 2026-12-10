@@ -10,7 +10,12 @@ export type WorkspaceIntent = { kind: "history"; workspaceId?: string }
 
 interface Workspace { id: string; name: string; plan: "free" | "pro"; role: "owner" | "member"; subscription_status: string }
 interface History { id: string; project_name: string; snapshot_type: "rls_audit" | "billing_forecast"; critical_count: number; projected_overage_usd: number; created_at: string }
-interface Monitor { id: string; project_ref: string; project_name: string; check_interval_hours: number; schedule_enabled: boolean; has_saved_token: boolean; last_status: string | null }
+interface Monitor {
+  id: string; project_ref: string; project_name: string; schedule_enabled: boolean; has_saved_token: boolean;
+  last_status: string | null; check_overdue: boolean;
+  last_delivery_status: "sending" | "sent" | "rejected" | "uncertain" | null;
+  last_delivery_reason: "rate_limited" | "destination_rejected" | "delivery_unconfirmed" | null;
+}
 
 const button = "button";
 const input = "min-w-0 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs focus-visible:outline-[var(--blue)]";
@@ -120,7 +125,7 @@ export default function WorkspaceDialog({ intent, signedIn, onClose }: { intent:
     void perform(async () => {
       await request("schedule", {
         projectRef, accessToken, webhookUrl, projectName: String(values.get("project")).trim() || projectRef,
-        planTier: values.get("plan"), threshold: Number(values.get("threshold")), interval: Number(values.get("interval")),
+        planTier: values.get("plan"), threshold: Number(values.get("threshold")),
         baseline: values.has("baseline") ? intent.baseline : undefined,
       });
       await loadHistory(selected);
@@ -177,11 +182,10 @@ export default function WorkspaceDialog({ intent, signedIn, onClose }: { intent:
                 <label className={label}>Scoped read-only PAT<input name="pat" type="password" minLength={16} maxLength={2048} autoComplete="off" className={input} /></label>
                 <label className={label}>Webhook URL<input name="url" type="password" defaultValue={intent.webhookUrl} maxLength={2048} required autoComplete="off" className={input} /></label>
                 <label className={label}>Supabase plan<select aria-label="Supabase plan" name="plan" defaultValue={intent.planTier} className={input}><option value="free">Free</option><option value="pro">Pro</option></select></label>
-                <label className={label}>Interval<select aria-label="Interval" name="interval" className={input}><option value="6">Every 6 hours</option><option value="12">Every 12 hours</option><option value="24">Every 24 hours</option></select></label>
                 <label className={label}>Alert threshold (%)<input name="threshold" type="number" min={50} max={95} defaultValue={intent.threshold} required className={input} /></label>
               </div>
               {intent.baseline && <label className="flex items-center gap-2 text-xs"><input type="checkbox" name="baseline" defaultChecked />Use the current manual snapshot as this cycle’s baseline</label>}
-              <p className="text-[11px] text-[var(--muted)]">Loophole encrypts this PAT for scheduled use. Leave blank to reuse a token saved for the same project. The Hobby deployment checks due monitors once daily.</p>
+              <p className="text-[11px] text-[var(--muted)]">Checks are scheduled daily at midnight UTC. Loophole encrypts this PAT. Leave it blank to reuse the saved token for this project.</p>
               <button type="submit" disabled={busy} className="button primary justify-self-start">Enable scheduled alerts</button>
             </form> : <p className="text-xs text-[var(--muted)]">The workspace owner manages scheduled monitors.</p>)}
             {owner && <form className="flex flex-wrap items-end gap-2" onSubmit={(event) => {
@@ -214,7 +218,13 @@ export default function WorkspaceDialog({ intent, signedIn, onClose }: { intent:
           {monitors.length > 0 && <section className="grid gap-2 border border-[var(--border)] p-3">
             <h3 className="text-xs font-semibold">SCHEDULED MONITORS</h3>
             {monitors.map((monitor) => <div key={monitor.id} className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <p>{monitor.project_name} · {monitor.schedule_enabled ? `${monitor.check_interval_hours}h` : "paused"} · {monitor.last_status ?? "pending"} · {monitor.has_saved_token ? "token saved" : "no token"}</p>
+              <p>{monitor.project_name} · {monitor.schedule_enabled && workspace?.plan === "pro" ? "daily" : "paused"} · {monitor.last_status ?? "pending"} · {monitor.has_saved_token ? "token saved" : "no token"}
+                {pro && monitor.check_overdue && " · check overdue"}
+                {monitor.last_delivery_status === "sent" && " · last alert delivered"}
+                {monitor.last_delivery_status === "rejected" && (monitor.last_delivery_reason === "rate_limited"
+                  ? " · alert rate limited" : " · alert rejected by destination")}
+                {(monitor.last_delivery_status === "uncertain" || monitor.last_delivery_status === "sending") && " · alert delivery unconfirmed"}
+              </p>
               <div className="flex flex-wrap gap-2">
                 {monitor.schedule_enabled && <button type="button" disabled={busy} className={button} onClick={() => perform(async () => { await request("pause", { monitorId: monitor.id }); await loadWorkspace(workspace); })}>Pause</button>}
                 {monitor.has_saved_token && <button type="button" disabled={busy} className={button} onClick={() => perform(async () => { await request("pause", { monitorId: monitor.id, removeToken: true }); await loadWorkspace(workspace); })}>Remove token</button>}

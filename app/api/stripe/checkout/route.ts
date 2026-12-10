@@ -7,7 +7,9 @@ export async function POST(request: Request) {
   try {
     const input = await readBillingRequest(request);
     const user = await workspaceUser();
-    if (!takeAiQuota(`checkout:${user.id}`, 8)) throw new BillingRequestError(429, "Wait a minute before retrying.");
+    const quota = await takeAiQuota({ [`checkout:${user.id}`]: 8, "checkout:total": 60 });
+    if (quota === null) throw new BillingRequestError(503, "Checkout is temporarily unavailable.");
+    if (!quota) throw new BillingRequestError(429, "Wait a minute before retrying.");
     const admin = workspaceAdmin();
     const workspace = await workspaceAccess(admin, input.workspaceId, user.id);
     requireOwner(workspace, user.id);

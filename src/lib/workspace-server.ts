@@ -1,16 +1,16 @@
 import "server-only";
-import { createClient as createAdminClient } from "@supabase/supabase-js";
+import { createServiceClient } from "@/utils/supabase/admin";
 import { createClient } from "@/utils/supabase/server";
-import { isConfigured, supabaseUrl } from "@/utils/supabase/config";
+import { isConfigured } from "@/utils/supabase/config";
 import { BillingRequestError } from "./billing-http";
 
 export type WorkspaceRole = "owner" | "member";
 export type WorkspacePlan = "free" | "pro";
 
 export function workspaceAdmin() {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!supabaseUrl || !key) throw new BillingRequestError(503, "Loophole workspaces are not configured.");
-  return createAdminClient(supabaseUrl, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  const client = createServiceClient();
+  if (!client) throw new BillingRequestError(503, "Loophole workspaces are not configured.");
+  return client;
 }
 
 export async function workspaceUser() {

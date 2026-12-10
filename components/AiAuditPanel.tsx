@@ -22,6 +22,7 @@ export default function AiAuditPanel({ systemId, architecture, initialAudit, own
   const autoStarted = useRef(false);
   const showLatest = latestAudit && (!initialAudit || Date.parse(latestAudit.created_at) >= Date.parse(initialAudit.created_at));
   const audit = showLatest ? latestAudit : initialAudit;
+  const publishedAudit = audit?.server_generated ? audit : null;
   const canRun = owner && !unavailable;
   const reduced = usePrefersReducedMotion();
 
@@ -39,7 +40,7 @@ export default function AiAuditPanel({ systemId, architecture, initialAudit, own
         throw new Error(isRecord(result) && typeof result.error === "string" ? result.error : "Could not run the audit.");
       }
       const saved = isRecord(result) && parseAudit(result.audit);
-      if (!saved || saved.system_id !== systemId) throw new Error("The audit response was incomplete. Try again.");
+      if (!saved || !saved.server_generated || saved.system_id !== systemId) throw new Error("The audit response was incomplete. Try again.");
       setLatestAudit(saved);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Could not run the audit. Try again.");
@@ -49,10 +50,10 @@ export default function AiAuditPanel({ systemId, architecture, initialAudit, own
   }, [systemId]);
 
   useEffect(() => {
-    if (!canRun || audit?.readiness_score != null || autoStarted.current) return;
+    if (!canRun || publishedAudit?.readiness_score != null || autoStarted.current) return;
     autoStarted.current = true;
     void run(true);
-  }, [audit, canRun, run]);
+  }, [publishedAudit, canRun, run]);
 
   return (
     <section className="panel detail-body ai-audit" aria-labelledby="audit-heading" aria-busy={busy}>
@@ -65,13 +66,14 @@ export default function AiAuditPanel({ systemId, architecture, initialAudit, own
           <RefreshCw size={15} aria-hidden="true" />{busy ? "Auditing…" : audit ? "Re-run Audit" : "Run Audit"}
         </MotionButton>}
       </header>
-      <ReadinessScorecard architecture={architecture} score={audit?.readiness_score ?? null}
-        verdict={audit?.verdict_summary ?? null} urlScan={audit?.url_scan_notes ?? null} />
+      <ReadinessScorecard architecture={architecture} score={publishedAudit?.readiness_score ?? null}
+        verdict={publishedAudit?.verdict_summary ?? null} urlScan={publishedAudit?.url_scan_notes ?? null} />
+      {audit && !publishedAudit && <p className="notice">The previous audit is unverified. A new audit will replace it when the builder runs one.</p>}
       {busy && (
         <div className="audit-loading">
           <p role="status">Reviewing the project evidence and live URL, if supplied…</p>
           <div className="audit-scan-track" aria-hidden="true"><span /></div>
-          {!audit && <div className="audit-skeleton" aria-hidden="true">
+          {!publishedAudit && <div className="audit-skeleton" aria-hidden="true">
             <div><span /><span /></div>
             <div><span /><span /></div>
           </div>}
@@ -79,11 +81,11 @@ export default function AiAuditPanel({ systemId, architecture, initialAudit, own
       )}
       {error && <p className="error" role="alert">{error}</p>}
       {unavailable && !busy && (owner || !audit) && <p className="notice">{unavailable}</p>}
-      {audit ? (
+      {publishedAudit ? (
         <>
           <p className="ai-note">AI-generated design hypotheses. Review each scenario against your implementation.</p>
-          <div className="audit-findings" key={audit.id + audit.created_at}>
-            {audit.loopholes.map((finding, index) => (
+          <div className="audit-findings" key={publishedAudit.id + publishedAudit.created_at}>
+            {publishedAudit.loopholes.map((finding, index) => (
               <motion.article key={finding.title} className="audit-finding motion-reveal border border-[#30363d] bg-[#161b22] rounded-xl p-4"
                 initial={reduced ? false : { opacity: 0, y: 13 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -102,13 +104,13 @@ export default function AiAuditPanel({ systemId, architecture, initialAudit, own
               </motion.article>
             ))}
           </div>
-          {audit.loopholes.length === 0 && <p className="ai-note">This audit found no distinct findings grounded in the submitted details.</p>}
+          {publishedAudit.loopholes.length === 0 && <p className="ai-note">This audit found no distinct findings grounded in the submitted details.</p>}
           <div className="audit-questions">
             <h3>Thesis Defense / Client Questions</h3>
-            <ol>{audit.defense_questions.map((question) => <li key={question}>{question}</li>)}</ol>
+            <ol>{publishedAudit.defense_questions.map((question) => <li key={question}>{question}</li>)}</ol>
           </div>
         </>
-      ) : !busy && !error && !unavailable && !owner && <p>The builder’s first audit hasn’t been published yet.</p>}
+      ) : !audit && !busy && !error && !unavailable && !owner && <p>The builder’s first audit hasn’t been published yet.</p>}
     </section>
   );
 }

@@ -1,0 +1,44 @@
+name: Verify Loophole
+on:
+  pull_request:
+  push:
+    branches:
+      - feat/hardening-v2
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run verify:all
+      - run: node --experimental-transform-types --test tests/billing-webhook.test.mjs
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Start an empty local Supabase project
+        working-directory: ${{ runner.temp }}
+        run: |
+          npx --yes supabase@3.5.0 init
+          npx --yes supabase@3.5.0 start
+      - name: Apply schema and verify database boundaries
+        env:
+          LOOPHOLE_LOCAL_DB: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: bash supabase/check-local.sh

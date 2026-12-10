@@ -27,3 +27,7 @@ export function missingReadinessMigration(error: { code: string; message: string
   return ["42703", "PGRST204"].includes(error.code)
     && /architecture_type|readiness_score|verdict_summary|url_scan_notes/i.test(error.message);
 }
+
+export function missingAuditProvenanceMigration(error: { code: string; message: string }) {
+  return ["42703", "PGRST204"].includes(error.code) && /\bserver_generated\b/i.test(error.message);
+}

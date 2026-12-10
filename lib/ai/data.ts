@@ -2,7 +2,7 @@ import "server-only";
 
 import { isUuid, parseAudit } from "@/lib/ai";
 import { demos } from "@/lib/demo";
-import { architectureType, missingReadinessMigration, staticArchitecture } from "@/lib/readiness";
+import { architectureType, missingAuditProvenanceMigration, missingReadinessMigration, staticArchitecture } from "@/lib/readiness";
 import type { System } from "@/lib/systems";
 import { createClient } from "@/utils/supabase/server";
 import { isFrontendReport } from "./grounding";
@@ -14,7 +14,8 @@ export type CommunityFinding = { system_title: string; category: string; content
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 const legacyAuditFields = "id,system_id,loopholes,defense_questions,created_at";
-export const auditFields = legacyAuditFields + ",readiness_score,verdict_summary,url_scan_notes";
+const scoredAuditFields = legacyAuditFields + ",readiness_score,verdict_summary,url_scan_notes";
+export const auditFields = scoredAuditFields + ",server_generated";
 
 export async function getSystemBrief(systemId: string, client: Supabase | null): Promise<SystemBrief> {
   const demo = demos.find(({ id }) => id === systemId);
@@ -47,7 +48,15 @@ export async function getSavedAudit(systemId: string, architecture: ReturnType<t
   const query = (fields: string) => client.from("ai_audits").select(fields).eq("system_id", systemId).maybeSingle();
   const { data, error } = await query(auditFields);
   if (error) {
-    if (missingReadinessMigration(error)) {
+    if (missingAuditProvenanceMigration(error)) {
+      const previous = await query(scoredAuditFields);
+      if (!previous.error) return {
+        audit: parseAudit(previous.data),
+        unavailable: "Audit generation is temporarily unavailable while publishing permissions are updated.",
+      };
+      if (!missingReadinessMigration(previous.error)) return { audit: null, unavailable: "The audit is temporarily unavailable." };
+    }
+    if (missingReadinessMigration(error) || missingAuditProvenanceMigration(error)) {
       const legacy = await query(legacyAuditFields);
       return {
         audit: architecture === staticArchitecture ? null : parseAudit(legacy.data),
@@ -59,7 +68,7 @@ export async function getSavedAudit(systemId: string, architecture: ReturnType<t
   }
   const audit = parseAudit(data);
   return {
-    audit: audit && (architecture !== staticArchitecture || isFrontendReport(audit)) ? audit : null,
+    audit: audit && (!audit.server_generated || architecture !== staticArchitecture || isFrontendReport(audit)) ? audit : null,
     unavailable: null,
   };
 }

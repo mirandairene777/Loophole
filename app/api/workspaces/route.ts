@@ -15,17 +15,25 @@ function nameFor(value: unknown, fallback = "") {
 
 async function listMonitors(admin: ReturnType<typeof workspaceAdmin>, workspaceId: string) {
   const { data, error } = await admin.from("billing_monitors")
-    .select("id,project_ref,project_name,plan_tier,alert_threshold_pct,schedule_enabled,check_interval_hours,last_checked_at,last_status,encrypted_pat")
+    .select("id,project_ref,project_name,plan_tier,alert_threshold_pct,schedule_enabled,check_interval_hours,created_at,last_checked_at,last_status,last_delivery_status,last_delivery_reason,encrypted_pat")
     .eq("workspace_id", workspaceId).order("project_ref");
   if (error) throw new BillingRequestError(503, "Workspace monitors could not be loaded.");
-  return data.map(({ encrypted_pat, ...monitor }) => ({ ...monitor, has_saved_token: Boolean(encrypted_pat) }));
+  const overdueBefore = Date.now() - 25 * 60 * 60 * 1000;
+  return data.map(({ encrypted_pat, created_at, ...monitor }) => ({
+    ...monitor,
+    has_saved_token: Boolean(encrypted_pat),
+    check_overdue: monitor.schedule_enabled && Boolean(encrypted_pat)
+      && Date.parse(monitor.last_checked_at ?? created_at) < overdueBefore,
+  }));
 }
 
 export async function POST(request: Request) {
   try {
     const input = await readBillingRequest(request, 384_000);
     const user = await workspaceUser();
-    if (!takeAiQuota(`workspace:${user.id}`, 45)) throw new BillingRequestError(429, "Wait a minute before retrying.");
+    const quota = await takeAiQuota({ [`workspace:${user.id}`]: 45 });
+    if (quota === null) throw new BillingRequestError(503, "Workspaces are temporarily unavailable.");
+    if (!quota) throw new BillingRequestError(429, "Wait a minute before retrying.");
     const admin = workspaceAdmin();
     if (input.action === "list") {
       const { data, error } = await admin.from("workspace_members").select("role,workspaces(id,name,plan,subscription_status)")
@@ -106,11 +114,11 @@ export async function POST(request: Request) {
     }
     if (input.action === "schedule") {
       requireOwner(workspace, user.id);
-      const { projectRef, planTier, threshold, interval, accessToken } = input;
+      const { projectRef, planTier, threshold, accessToken } = input;
       if (!isProjectRef(projectRef) || !isPlanTier(planTier) || typeof threshold !== "number" || !Number.isInteger(threshold)
-        || threshold < 50 || threshold > 95 || (interval !== 6 && interval !== 12 && interval !== 24)
+        || threshold < 50 || threshold > 95
         || (accessToken !== undefined && (typeof accessToken !== "string" || !/^[A-Za-z0-9._~-]{16,2048}$/.test(accessToken)))) {
-        throw new BillingRequestError(400, "Enter a valid project reference, plan, threshold, interval, and scoped PAT.");
+        throw new BillingRequestError(400, "Enter a valid project reference, plan, threshold, and scoped PAT.");
       }
       const target = billingWebhook(input.webhookUrl);
       let baseline = null;
@@ -123,7 +131,7 @@ export async function POST(request: Request) {
       const { data, error } = await admin.rpc("configure_loophole_monitor", {
         p_workspace: workspace.id, p_owner: user.id, p_ref: projectRef, p_name: nameFor(input.projectName, projectRef),
         p_plan: planTier, p_threshold: threshold, p_webhook: target.url.toString(),
-        p_pat: typeof accessToken === "string" ? encryptSecret(accessToken) : null, p_interval: interval, p_baseline: baseline,
+        p_pat: typeof accessToken === "string" ? encryptSecret(accessToken) : null, p_interval: 24, p_baseline: baseline,
       });
       if (error) throw new BillingRequestError(503, "The monitor could not be saved.");
       if (!data) throw new BillingRequestError(400, "An active Pro workspace and a new or previously saved PAT are required.");

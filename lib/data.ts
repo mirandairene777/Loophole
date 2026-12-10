@@ -2,7 +2,7 @@ import { cache } from "react";
 import { isConfigured } from "@/utils/supabase/config";
 import { createClient } from "@/utils/supabase/server";
 import { demos } from "./demo";
-import { isReadinessScore, missingReadinessMigration } from "./readiness";
+import { isReadinessScore, missingAuditProvenanceMigration, missingReadinessMigration } from "./readiness";
 import { isLoophole, loopholeCategories, type Profile, type System } from "./systems";
 import type { CollabRequest, VoteSummary } from "./collaboration";
 import { boundedText, isRecord, severities } from "./ai";
@@ -21,7 +21,7 @@ const legacyFeedFields = systemFields + ",loopholes:feedback(count),comments:fee
 type FeedRow = System & {
   loopholes: { count: number }[];
   comments?: { count: number }[];
-  audit?: { readiness_score?: number; verdict_summary?: string | null; loopholes: unknown } | null;
+  audit?: { server_generated: boolean; readiness_score: number; verdict_summary: string | null; loopholes: unknown } | null;
   verified: { content: string }[];
   checked: { count: number }[];
   stars?: { count: number }[];
@@ -29,8 +29,8 @@ type FeedRow = System & {
 };
 
 function withCardStats({ loopholes, comments, audit, verified, checked, stars, my_star, ...system }: FeedRow): System {
-  const score = audit?.verdict_summary ? audit.readiness_score : null;
-  const findings = Array.isArray(audit?.loopholes) ? audit.loopholes.filter(isRecord) : [];
+  const score = audit?.server_generated && audit.verdict_summary ? audit.readiness_score : null;
+  const findings = audit?.server_generated && Array.isArray(audit.loopholes) ? audit.loopholes.filter(isRecord) : [];
   const auditTitle = severities.flatMap((severity) => findings
     .filter((finding) => finding.severity === severity)
     .map((finding) => boundedText(finding.title, 180))).find(Boolean);
@@ -53,10 +53,10 @@ async function selectSystemCards({ userId, starredBy, publicOnly }: {
   const client = await createClient();
   const viewer = await getViewer();
   let withUpdated = Boolean(userId || starredBy);
-  function load(auditVersion: "scored" | "legacy" | "none", withStars: boolean, offset: number) {
+  function load(auditVersion: "scored" | "architecture" | "none", withStars: boolean, offset: number) {
     const fields = legacyFeedFields
-      + (auditVersion === "scored" ? ",architecture_type,audit:ai_audits(readiness_score,verdict_summary,loopholes)"
-        : auditVersion === "legacy" ? ",audit:ai_audits(loopholes)" : "")
+      + (auditVersion === "scored" ? ",architecture_type,audit:ai_audits(server_generated,readiness_score,verdict_summary,loopholes)"
+        : auditVersion === "architecture" ? ",architecture_type" : "")
       + (withStars ? ",stars:system_stars(count)" : "")
       + (starredBy ? ",bookmark:system_stars!inner()" : "")
       + (withUpdated ? ",updated_at" : "")
@@ -81,7 +81,7 @@ async function selectSystemCards({ userId, starredBy, publicOnly }: {
     return query.returns<FeedRow[]>();
   }
 
-  let auditVersion: "scored" | "legacy" | "none" = "scored";
+  let auditVersion: "scored" | "architecture" | "none" = "scored";
   let withStars = true;
   const rows: FeedRow[] = [];
   for (;;) {
@@ -97,10 +97,11 @@ async function selectSystemCards({ userId, starredBy, publicOnly }: {
       withStars = false;
     } else if (withUpdated && error.code === "42703" && /updated_at/.test(error.message)) {
       withUpdated = false;
-    } else if (auditVersion !== "none" && /ai_audits/.test(error.message) && ["PGRST200", "42P01"].includes(error.code)) {
+    } else if (auditVersion === "scored" && (missingAuditProvenanceMigration(error)
+      || missingReadinessMigration(error) || (/ai_audits/.test(error.message) && ["PGRST200", "42P01"].includes(error.code)))) {
+      auditVersion = "architecture";
+    } else if (auditVersion === "architecture" && missingReadinessMigration(error)) {
       auditVersion = "none";
-    } else if (auditVersion === "scored" && missingReadinessMigration(error)) {
-      auditVersion = "legacy";
     } else {
       return result;
     }

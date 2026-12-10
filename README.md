@@ -31,7 +31,9 @@ The navbar notification bell reads `public.notifications` through Row Level Secu
 
 Set `GEMINI_API_KEY` in the server environment or in `.env.local`. The app requests `gemini-2.5-flash`, which Google now routes to `gemini-3.5-flash-lite`, and explicitly retries with the replacement if the original ID returns 404.
 
-A builder’s first visit to an unreviewed system generates its public audit. Builders can re-run audits and visitors can practice with any chat persona. Gemini receives the published project description, relevant public community findings for audits, and the text submitted to the simulator or feedback form. If the screening service is unavailable, feedback still goes through the normal database checks.
+A builder’s first visit to a system without a server-generated audit starts a new public audit. Builders can re-run audits and visitors can practice with any chat persona. Existing reports are marked unverified and their scores and findings are hidden in the app until a new report is published. Gemini receives the published project description, relevant public community findings for audits, and the text submitted to the simulator or feedback form. If the screening service is unavailable, feedback still goes through the normal database checks.
+
+Apply `supabase/migrations/20261209030000_ai_audit_provenance.sql` before deploying the audit publishing change. Configure the server-only `SUPABASE_SERVICE_ROLE_KEY` alongside `GEMINI_API_KEY`. Audit publishing pauses between applying the migration and deploying the matching application.
 
 Creators can include a SQL/Prisma schema or workflow for deeper checks of foreign keys, concurrent updates, permissions, and data integrity. The raw schema is available to the creator’s audit. The audit report is visible to anyone who can open the system.
 
@@ -89,7 +91,7 @@ Slack and Discord webhook tests are available on demand. For a signed-in generic
 
 ## Pro Workspace deployment
 
-Apply both migrations in `supabase/migrations` to the Loophole app database. **Workspace history** on `/billing` opens the dialog for shared history and checkout. Use **Enable scheduled alerts** on the same page to configure a monitor. A workspace owner adds existing Loophole accounts by their account IDs. Saving an RLS audit from `/audit` shares the submitted SQL with the workspace.
+Apply the migrations in `supabase/migrations` in order after the base schema. **Workspace history** on `/billing` opens the dialog for shared history and checkout. Use **Enable scheduled alerts** on the same page to configure a monitor. A workspace owner adds existing Loophole accounts by their account IDs. Saving an RLS audit from `/audit` shares the submitted SQL with the workspace.
 
 Configure these server-side environment variables:
 
@@ -105,4 +107,8 @@ Configure these server-side environment variables:
 
 Register the Stripe webhook for `checkout.session.completed`, `customer.subscription.updated`, and `customer.subscription.deleted`. Configure the Stripe customer portal for subscription management. Checkout grants access after Stripe confirms the subscription through the signed webhook.
 
-The `evaluate-monitors` Vercel Schedule targets midnight UTC daily and checks up to 16 due monitors per run. It calls the existing bearer-protected GET route. Monitor intervals are minimum gaps between checks. With the daily trigger, even monitors set to 6 or 12 hours are checked at most once per day. Saved manual values supply unavailable meters only during their billing cycle. Scheduled alerts use a 24-hour reservation to suppress duplicate delivery attempts, including timeouts with uncertain delivery. Downgrades pause schedules. Owners can remove a saved token from the Workspace dialog.
+The `evaluate-monitors` Vercel Schedule targets midnight UTC daily. Each monitor is eligible once per UTC day. The bearer-protected worker claims up to six batches of eight within its time budget and reports how many monitors remain pending. Existing monitors move to the daily cadence when the daily monitor migration is applied. Saved manual values supply unavailable meters only during their billing cycle. Scheduled alerts retry a confirmed Slack or Discord rate limit once when the provider's delay fits within three seconds. Other confirmed rejections can be reevaluated on the next daily check. Unconfirmed delivery attempts retain a 24-hour reservation. Workspace owners can see the latest delivery status and remove saved tokens. Downgrades pause schedules.
+
+The shared request quota migration is required before deploying this version. AI requests, test alerts, checkout, and workspace actions use shared Postgres counters. If the counters are unavailable, feedback can proceed without AI screening and the other operations return a temporary availability error.
+
+The pull request workflow builds the app, runs the webhook retry tests, and applies the database schema to a disposable local Supabase stack before running role, billing, and quota checks. To run the database checks yourself, start an empty local Supabase project and run `bash supabase/check-local.sh` with `psql` available.

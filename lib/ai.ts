@@ -27,6 +27,7 @@ export type AuditReport = { loopholes: AiLoophole[]; defense_questions: string[]
 export type ScoredAuditReport = AuditReport & { readiness_score: number; verdict_summary: string };
 export type AiAudit = AuditReport & {
   id: string; system_id: string; created_at: string;
+  server_generated: boolean;
   readiness_score: number | null; verdict_summary: string | null; url_scan_notes: UrlScanNotes | null;
 };
 
@@ -100,6 +101,7 @@ export function parseAudit(value: unknown): AiAudit | null {
   const readiness_score = verdict_summary && isReadinessScore(value.readiness_score) ? value.readiness_score : null;
   return report && {
     ...report, id: value.id, system_id: value.system_id, created_at: value.created_at,
+    server_generated: value.server_generated === true,
     readiness_score, verdict_summary: readiness_score === null ? null : verdict_summary,
     url_scan_notes: parseUrlScanNotes(value.url_scan_notes),
   };

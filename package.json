@@ -6,7 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "build:cli": "npm run build --workspace loophole-check && npm rebuild loophole-check"
+    "build:cli": "npm run build --workspace loophole-check && npm rebuild loophole-check",
+    "preverify:all": "npm run build:cli",
+    "verify:all": "npm run build && node cli/dist/cli/bin/loophole-check.js supabase/migrations --strict",
+    "db:push": "npx supabase db push --remote",
+    "deploy:prod": "npx vercel --prod --yes"
   },
   "workspaces": [
     "cli"
