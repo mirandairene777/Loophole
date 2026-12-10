@@ -11,7 +11,7 @@ export const getViewer = cache(async () => {
   if (!isConfigured) return null;
   const client = await createClient();
   const { data: { user } } = await client.auth.getUser();
-  if (!user) return null;
+  if (!user || user.is_anonymous) return null;
   const { data } = await client.from("profiles").select("*").eq("id", user.id).maybeSingle<Profile>();
   return { user, profile: data };
 });

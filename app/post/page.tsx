@@ -8,7 +8,7 @@ import PostForm from "./PostForm";
 
 export default async function PostPage() {
   const viewer = await getViewer();
-  if (!viewer || viewer.user.is_anonymous) redirect(loginUrl("/post"));
+  if (!viewer) redirect(loginUrl("/post"));
 
   return (
     <main className="form-page">

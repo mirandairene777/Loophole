@@ -1,5 +1,18 @@
 begin;
 
+set local role supabase_auth_admin;
+do $$
+begin
+  if public.verify_guest_signup('{"user":{"is_anonymous":true}}') #>> '{error,http_code}' is distinct from '403' then
+    raise exception 'Anonymous signup was not rejected';
+  end if;
+  if public.verify_guest_signup('{"user":{"is_anonymous":false}}') is distinct from '{}'::jsonb then
+    raise exception 'Member signup requires no guest verification';
+  end if;
+end;
+$$;
+reset role;
+
 insert into auth.users (id, email, is_anonymous) values
   ('11111111-1111-4111-8111-111111111111', 'owner@example.test', false),
   ('22222222-2222-4222-8222-222222222222', 'outsider@example.test', false),

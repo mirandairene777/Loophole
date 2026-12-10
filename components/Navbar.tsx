@@ -10,10 +10,7 @@ import { MotionLink, MotionPoints } from "./ui/motion-primitives";
 
 export default async function Navbar() {
   const [viewer, notifications] = await Promise.all([getViewer(), getNotifications()]);
-  const guest = viewer?.user.is_anonymous === true;
-  const displayName = guest
-    ? viewer?.profile?.full_name || "Guest Builder"
-    : viewer?.profile?.full_name || viewer?.profile?.username || viewer?.user.email || "Member";
+  const displayName = viewer?.profile?.full_name || viewer?.profile?.username || viewer?.user.email || "Member";
 
   return (
     <header className="site-header">
@@ -33,7 +30,7 @@ export default async function Navbar() {
                 userId={viewer.user.id}
                 initial={notifications.map((item) => ({ ...item, time: timeAgo(item.created_at) }))}
               />
-              <UserMenu profile={viewer.profile} displayName={displayName} guest={guest} />
+              <UserMenu profile={viewer.profile} displayName={displayName} />
             </>
           ) : (
             <MotionLink className="nav-signin" href="/login">Sign in</MotionLink>

@@ -2,17 +2,16 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, LogOut, Trophy, UserRound, UserRoundCheck } from "lucide-react";
+import { ChevronDown, LogOut, Trophy, UserRound } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { profileUrl, type Profile } from "@/lib/systems";
 import { signOut } from "./actions";
 import BuilderAvatar from "./BuilderAvatar";
 import { usePrefersReducedMotion } from "./ui/use-prefers-reduced-motion";
 
-export default function UserMenu({ profile, displayName, guest }: {
+export default function UserMenu({ profile, displayName }: {
   profile: Profile | null;
   displayName: string;
-  guest: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [signOutError, signOutAction, signingOut] = useActionState(signOut, "");
@@ -51,17 +50,11 @@ export default function UserMenu({ profile, displayName, guest }: {
             <div className="user-menu-head">
               <strong>{displayName}</strong>
               {profile?.username && <span className="mono">@{profile.username}</span>}
-              {guest && <span className="chip guest-badge">Guest Builder</span>}
             </div>
             <div className="user-menu-links">
               {profile?.username && (
                 <Link href={profileUrl(profile.username)} role="menuitem" onClick={() => setOpen(false)}>
                   <UserRound size={15} aria-hidden="true" />Profile
-                </Link>
-              )}
-              {guest && (
-                <Link href="/login" role="menuitem" onClick={() => setOpen(false)}>
-                  <UserRoundCheck size={15} aria-hidden="true" />Claim Account
                 </Link>
               )}
               <Link href="/leaderboard" role="menuitem" onClick={() => setOpen(false)}>
