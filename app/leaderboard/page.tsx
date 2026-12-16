@@ -1,6 +1,6 @@
 import { displayHandle } from "@/utils/ranks";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/PendingLink";
 import { ArrowLeft } from "lucide-react";
 import BuilderAvatar from "@/components/BuilderAvatar";
 import HunterBadge from "@/components/HunterBadge";

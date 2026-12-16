@@ -1,5 +1,6 @@
+import { ComposeButton } from "./Composer";
 import { displayHandle } from "@/utils/ranks";
-import Link from "next/link";
+import Link from "@/components/PendingLink";
 import { ArrowUpRight, Trophy } from "lucide-react";
 import BuilderAvatar from "./BuilderAvatar";
 import HunterBadge from "./HunterBadge";
@@ -55,7 +56,7 @@ export default function RightRail({ builders }: { builders: LeaderboardEntry[] }
             </li>
           ))}
         </ol>
-        <MotionLink className="rail-cta" href="/post">Share a system <ArrowUpRight size={13} /></MotionLink>
+        <ComposeButton className="rail-cta">Share a system <ArrowUpRight size={13} /></ComposeButton>
       </section>
 
     </>

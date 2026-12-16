@@ -7,16 +7,19 @@ import { isLoophole, loopholeCategories, type Profile, type System } from "./sys
 import type { CollabRequest, VoteSummary } from "./collaboration";
 import { boundedText, isRecord, severities } from "./ai";
 
+const profileFields = "id,username,full_name,role_tag,avatar_url,loophole_points";
+const profileDetails = profileFields + ",bio,website_url";
+
 export const getViewer = cache(async () => {
   if (!isConfigured) return null;
   const client = await createClient();
   const { data: { user } } = await client.auth.getUser();
   if (!user || user.is_anonymous) return null;
-  const { data } = await client.from("profiles").select("*").eq("id", user.id).maybeSingle<Profile>();
+  const { data } = await client.from("profiles").select(profileFields).eq("id", user.id).maybeSingle<Profile>();
   return { user, profile: data };
 });
 
-const systemFields = "id,user_id,title,tagline,description,live_demo_url,thumbnail_url,tech_stack,feedback_needed,collab_open,created_at,sandbox_index_url,is_private,creator:profiles!systems_user_id_fkey(*)";
+const systemFields = "id,user_id,title,tagline,live_demo_url,thumbnail_url,tech_stack,feedback_needed,collab_open,created_at,sandbox_index_url,is_private,creator:profiles!systems_user_id_fkey(" + profileFields + ")";
 const legacyFeedFields = systemFields + ",loopholes:feedback(count),comments:feedback(count),verified:feedback(content),checked:feedback(count)";
 type FeedRow = System & {
   loopholes: { count: number }[];
@@ -37,10 +40,12 @@ function withCardStats({ loopholes, comments, audit, verified, checked, stars, m
   const humanTitle = verified[0]?.content.trim().split(/\r?\n/, 1)[0]?.slice(0, 180);
   return {
     ...system,
+    description: system.description ?? "",
     loophole_count: loopholes[0]?.count ?? 0,
     comment_count: comments?.[0]?.count ?? 0,
     checked_loophole_count: checked[0]?.count ?? 0,
     readiness_score: isReadinessScore(score) ? score : null,
+    finding_label: humanTitle ? "Verified catch" : String(findings.find(f => f.title === auditTitle)?.severity ?? "AI") + " · AI finding",
     top_finding: humanTitle || auditTitle || null,
     star_count: stars?.[0]?.count ?? 0,
     starred: Boolean(my_star?.length),
@@ -50,11 +55,11 @@ function withCardStats({ loopholes, comments, audit, verified, checked, stars, m
 async function selectSystemCards({ userId, starredBy, publicOnly }: {
   userId?: string; starredBy?: string; publicOnly: boolean;
 }) {
-  const client = await createClient();
-  const viewer = await getViewer();
+  const [client, viewer] = await Promise.all([createClient(), getViewer()]);
   let withUpdated = Boolean(userId || starredBy);
   function load(auditVersion: "scored" | "architecture" | "none", withStars: boolean, offset: number) {
     const fields = legacyFeedFields
+      + (userId ? ",description" : "")
       + (auditVersion === "scored" ? ",architecture_type,audit:ai_audits(server_generated,readiness_score,verdict_summary,loopholes)"
         : auditVersion === "architecture" ? ",architecture_type" : "")
       + (withStars ? ",stars:system_stars(count)" : "")
@@ -120,7 +125,7 @@ export async function getSystem(id: string) {
   if (demo) return demo;
   if (!isConfigured || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) return null;
   const client = await createClient();
-  const detailFields = systemFields + ",feedback(*,author:profiles!feedback_user_id_fkey(*))";
+  const detailFields = systemFields + ",description,feedback(id,user_id,category,content,is_verified,created_at,author:profiles!feedback_user_id_fkey(" + profileFields + "))";
   const load = (fields: string) => client.from("systems")
     .select(fields)
     .eq("id", id)
@@ -189,7 +194,7 @@ export async function getNotifications() {
 export async function getBuilder(username: string) {
   if (isConfigured) {
     const client = await createClient();
-    const { data, error } = await client.from("profiles").select("*").eq("username", username).maybeSingle<Profile>();
+    const { data, error } = await client.from("profiles").select(profileDetails).eq("username", username).maybeSingle<Profile>();
     if (error) throw new Error("Could not load this builder.", { cause: error });
     if (data) return { profile: data, demo: false };
   }
@@ -255,7 +260,7 @@ export async function getSystemActivity(systemId: string, viewerId: string | und
     .order("id", { ascending: false });
   if (viewerId) voteQuery = voteQuery.eq("my_vote.user_id", viewerId);
 
-  let requests = client.from("collab_requests").select("*,sender:profiles!collab_requests_sender_id_fkey(*)")
+  let requests = client.from("collab_requests").select("id,sender_id,role_offered,message,contact_link,status,created_at,sender:profiles!collab_requests_sender_id_fkey(" + profileFields + ")")
     .eq("system_id", systemId).order("created_at", { ascending: false }).order("id", { ascending: false });
   if (viewerId && !owner) requests = requests.eq("sender_id", viewerId);
 

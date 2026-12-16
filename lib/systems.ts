@@ -22,7 +22,7 @@ export type System = {
   feedback_needed: string[]; collab_open: boolean; created_at: string;
   creator: Profile | null; feedback?: Feedback[]; loophole_count?: number;
   comment_count?: number; demo?: boolean;
-  star_count?: number; starred?: boolean; top_finding?: string | null; checked_loophole_count?: number;
+  star_count?: number; starred?: boolean; top_finding?: string | null; finding_label?: string; checked_loophole_count?: number;
   updated_at?: string | null;
 };
 

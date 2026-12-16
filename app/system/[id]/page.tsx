@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/PendingLink";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Link2, ThumbsUp, Users } from "lucide-react";
 import AiAuditPanel from "@/components/AiAuditPanel";
@@ -21,8 +21,7 @@ import { DeleteFeedbackForm, FeedbackForm, VerifiedBadge, VerifyForm } from "./F
 import SystemLiveUpdates from "./SystemLiveUpdates";
 
 export default async function SystemPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const [system, viewer] = await Promise.all([getSystem(id), getViewer()]);
+  const [{id}, system, viewer] = await Promise.all([params,params.then(({id})=>getSystem(id)),getViewer()]);
   if (!system) notFound();
   const feedback = system.feedback ?? [];
   const parentOf = (text: string) => text.match(/^\[reply:([a-z0-9-]+)\] /i)?.[1];
@@ -88,7 +87,8 @@ export default async function SystemPage({ params }: { params: Promise<{ id: str
             {entries.length === 0 && <p className="muted">No feedback in this category yet.</p>}
             {entries.map((item) => {
               const parent = parentOf(item.content);
-              const tag = item.content.match(/^\[(Security Loophole|UX Friction|Scale Bottleneck|Architecture Tip)\] /)?.[1];
+              const body = parent ? item.content.slice(item.content.indexOf("] ")+2) : item.content;
+              const tag = body.match(/^\[(Security Loophole|UX Friction|Scale Bottleneck|Architecture Tip)\] /)?.[1];
               const vote = activity?.votes.get(item.id) ?? { count: 0, voted: false };
               return (
                 <article key={item.id} id={"feedback-" + item.id} className={parent ? "feedback-entry reply" : "feedback-entry"}>
@@ -98,7 +98,7 @@ export default async function SystemPage({ params }: { params: Promise<{ id: str
                     {item.is_verified && <VerifiedBadge />}
                   </div>
                   {tag && <span className="chip" data-tag={tag}>{tag}</span>}
-                  <p className="preserve">{parent || tag ? item.content.slice(item.content.indexOf("] ")+2) : item.content}</p>
+                  <div className="preserve">{(tag ? body.slice(body.indexOf("] ")+2) : body).split("\x60\x60\x60").map((text,i) => i%2 ? <pre key={i}><code>{text}</code></pre> : text)}</div>
                   {!parent && !system.demo && viewer && <details><summary>Reply</summary>
                     <FeedbackForm systemId={id} parent={item.id} group={category} />
                   </details>}

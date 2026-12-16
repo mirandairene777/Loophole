@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/PendingLink";
 import { Activity, Bug, GraduationCap, Handshake, Rss, ShieldCheck, Star, Terminal, Trophy, UserRound, UsersRound } from "lucide-react";
 import CliSetupModal, { CliTrigger } from "@/src/components/CliSetupModal";
 
@@ -16,7 +16,7 @@ export function stackLabel(tag: string) {
 }
 
 const tools = [
-  { href: "/?community=1", label: "Feed", icon: Rss },
+  { href: "/", label: "Feed", icon: Rss },
   { href: "/stress", label: "AI Stress-Tester", icon: Bug },
   { href: "/audit", label: "RLS & Schema Audit", icon: ShieldCheck },
   { href: "/billing", label: "Free-Tier Speedometer", icon: Activity },
@@ -28,7 +28,7 @@ type ActiveTool = (typeof tools)[number]["href"];
 function ToolLinks({ active }: { active: ActiveTool }) {
   return <>
     {tools.map(({ href, label, icon: Icon }) => (
-      <Link key={href} href={href} className={"rail-link" + (active === href ? " is-active" : "")} aria-current={active === href ? "page" : undefined}>
+      <Link prefetch={true} key={href} href={href} className={"rail-link" + (active === href ? " is-active" : "")} aria-current={active === href ? "page" : undefined}>
         <Icon size={15} aria-hidden="true" /><span>{label}</span>
       </Link>
     ))}
@@ -39,13 +39,13 @@ function ToolLinks({ active }: { active: ActiveTool }) {
 function FeedLinks({ mySystems }: { mySystems: string }) {
   return <><nav className="rail-nav" aria-label="Feed categories">
     {feedCategories.map(({ id, label, icon: Icon }) => (
-      <Link key={id} className="rail-link" href={id === "all" ? "/?community=1" : `/?filter=${id}`} prefetch={false}>
+      <Link key={id} className="rail-link" href={id === "all" ? "/" : `/?filter=${id}`}>
         <Icon size={15} aria-hidden="true" /><span>{label}</span>
       </Link>
     ))}
     <div className="rail-divider" />
-    <Link className="rail-link" href={mySystems} prefetch={false}><UserRound size={15} aria-hidden="true" /><span>My Systems</span></Link>
-    <Link className="rail-link" href="/?filter=starred" prefetch={false}><Star size={15} fill="currentColor" aria-hidden="true" /><span>Starred</span></Link>
+    <Link className="rail-link" href={mySystems}><UserRound size={15} aria-hidden="true" /><span>My Systems</span></Link>
+    <Link className="rail-link" href="/?filter=starred"><Star size={15} fill="currentColor" aria-hidden="true" /><span>Starred</span></Link>
   </nav>
     <div className="rail-tech">
       <h2 className="rail-section-title">Filter by stack</h2>

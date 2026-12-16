@@ -1,3 +1,6 @@
+import { Suspense } from "react";
+import Loading from "./loading";
+import Link from "@/components/PendingLink";
 import { demos } from "@/lib/demo";
 import RightRail from "@/components/RightRail";
 import { getFeed, getLeaderboard, getViewer } from "@/lib/data";
@@ -14,15 +17,24 @@ export default async function Home({ searchParams }: {
     if (typeof query.checkout === "string") params.set("checkout", query.checkout);
     redirect(`/billing?${params}`);
   }
+  return <Suspense fallback={<Loading />}><Feed query={query} /></Suspense>;
+}
+
+async function Highlights() {
+  const builders = await getLeaderboard().catch(() => []);
+  return <RightRail builders={builders.slice(0,5)} />;
+}
+
+async function Feed({query}:{query:FeedQuery}) {
   const viewerRequest = getViewer();
-  const [systems, viewer, builders, followingIds] = await Promise.all([
-    getFeed().catch(() => []), viewerRequest, getLeaderboard().catch(() => []),
+  const [systems, viewer, followingIds] = await Promise.all([
+    getFeed().catch(() => []), viewerRequest,
     viewerRequest.then((viewer) => viewer?.profile ? getFollowingIds(viewer.profile.id) : []).catch(() => []),
   ]);
   return (
-    <HomeWorkspace scan={<header className="feed-heading"><h1>System feed</h1><a className="button" href="/scanner#pricing">Pro · $9/mo</a></header>} key={JSON.stringify(query)} systems={[...systems.filter(item => !item.demo), ...demos]}
+    <HomeWorkspace scan={<header className="feed-heading"><h1>System feed</h1><Link className="button" href="/scanner#pricing">Pro · $9/mo</Link></header>} key={JSON.stringify(query)} systems={[...systems.filter(item => !item.demo), ...demos]}
       viewer={viewer?.profile ?? null} signedIn={Boolean(viewer)} initialQuery={query} followingIds={followingIds}>
-      <RightRail builders={builders.slice(0, 5)} />
+      <Suspense fallback={<Loading />}><Highlights /></Suspense>
     </HomeWorkspace>
   );
 }

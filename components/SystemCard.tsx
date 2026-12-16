@@ -1,17 +1,19 @@
 import { displayHandle } from "@/utils/ranks";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/PendingLink";
 import type { ReactNode } from "react";
 import {
-  ArrowUpRight, Bug, ExternalLink, Handshake, Layers3, MessageSquare, Play, TriangleAlert,
+  ArrowUpRight, Bug, ExternalLink, Layers3, MessageSquare, Play, TriangleAlert,
 } from "lucide-react";
 import { architectureType, isReadinessScore, readinessTier } from "@/lib/readiness";
 import { httpsUrl, isLoophole, profileUrl, type System } from "@/lib/systems";
 import { timeAgo } from "@/lib/time";
 import BuilderAvatar from "./BuilderAvatar";
 import HunterBadge from "./HunterBadge";
-import { MotionAnchor, MotionLink } from "./ui/motion-primitives";
+import { MotionAnchor } from "./ui/motion-primitives";
 import { Badge } from "./ui/badge";
+import ShareSystem from "./ShareSystem";
+import { ComposeButton } from "./Composer";
 import StarButton from "./StarButton";
 
 function techLabel(tag: string) {
@@ -30,7 +32,7 @@ export function Creator({ system }: { system: System }) {
         <span className="post-time mono" suppressHydrationWarning>· {timeAgo(system.created_at)}</span>
       </div>
       <div className="creator-sub">
-        {system.demo && <Badge>Sample</Badge>}
+        {system.demo && <><Badge>Sample</Badge><span className="mono">@{creator?.username}</span></>}
         {!system.demo && creator?.username && <Link className="handle mono" href={profileUrl(creator.username)}>@{displayHandle(creator.username)}</Link>}
         {creator && <span className="role">{creator.role_tag}</span>}
       </div>
@@ -76,21 +78,21 @@ export default function SystemCard({ system, priority, signedIn, onOptimisticSta
     ({ category, is_verified }) => is_verified && isLoophole(category),
   )?.content.trim().split(/\r?\n/, 1)[0]?.slice(0, 180);
 
+  const tag = topFinding?.match(/^\[(Security Loophole|UX Friction|Scale Bottleneck|Architecture Tip)\]/)?.[1] ?? system.finding_label ?? "Peer review";
   return (
     <article className="panel system-card post-card">
       <header className="post-head">
         <Creator system={system} />
-        <StarButton system={system} signedIn={signedIn} onOptimisticStar={onOptimisticStar} onError={onStarError} />
+        {system.collab_open ? <Link href={systemUrl+"#collab"} className="status-pill open"><span className="status-dot"/>Open for Collab</Link> : system.feedback_needed.includes("Thesis Defense Prep") && <Badge>Defense Prep</Badge>}
       </header>
       <div className="post-body">
-        <h2 className="post-title"><Link href={systemUrl}>{system.title}</Link></h2>
+        <h2 className="post-title"><Link prefetch={false} href={systemUrl}>{system.title}</Link></h2>
         <p className="post-tagline">{system.tagline}</p>
         <div className="post-badges">
-          {system.collab_open && <span className="status-pill open"><span className="status-dot" />Open for Collab</span>}
           <span className="chip architecture-pill">{architectureType(system.architecture_type)}</span>
           {tier
             ? <span className={"chip readiness-badge readiness-" + tier.tone} title={tier.label}>
-                AI · <span className="mono">{score}/100 {tier.label}</span>
+                <progress max={100} value={score ?? 0}/><span className="mono">{score}/100 AI Stress Score</span>
               </span>
             : <span className="chip">{loopholes ? loopholes + " found" : system.demo ? "Peer review" : "Readiness pending"}</span>}
         </div>
@@ -103,7 +105,7 @@ export default function SystemCard({ system, priority, signedIn, onOptimisticSta
         )}
         {topFinding && <div className="top-finding" title={topFinding}>
           <TriangleAlert size={15} aria-hidden="true" />
-          <span><strong>Top Finding:</strong> {topFinding}</span>
+          <span><strong data-tag={tag}>{tag}</strong> {topFinding.replace(/^\[[^\]]+\] /,"")}</span>
         </div>}
         {(canPreview || system.thumbnail_url) && <div className="post-preview">
           <Preview system={system} priority={priority} />
@@ -116,25 +118,25 @@ export default function SystemCard({ system, priority, signedIn, onOptimisticSta
       </div>
 
       <footer className="post-actions">
-        <MotionLink className="post-action" href={systemUrl + "#feedback-board"}>
+        <StarButton system={system} signedIn={signedIn} onOptimisticStar={onOptimisticStar} onError={onStarError} />
+        <Link className="post-action" href={systemUrl + "#feedback-board"}>
           <Bug size={15} aria-hidden="true" />
           <span>{loopholes} {loopholes === 1 ? "Loophole" : "Loopholes"}</span>
-        </MotionLink>
-        <MotionLink className="post-action" href={systemUrl + "#feedback-board"}>
+        </Link>
+        <Link className="post-action" href={systemUrl + "#feedback-board"}>
           <MessageSquare size={15} aria-hidden="true" />
           <span>{comments} {comments === 1 ? "Reply" : "Replies"}</span>
-        </MotionLink>
-        <MotionLink className="post-action" href={systemUrl + "#collab"}>
-          <Handshake size={15} aria-hidden="true" /><span>Collab</span>
-        </MotionLink>
+        </Link>
+        <ComposeButton className="post-action" seed={system.title+" — "+system.tagline}>Run AI Stress-Test</ComposeButton>
+        <ShareSystem path={systemUrl}/>
         {demoUrl
           ? <MotionAnchor className="post-action is-demo" href={demoUrl} target="_blank" rel="noopener noreferrer">
               <ExternalLink size={15} aria-hidden="true" /><span>{repository ? "Repository" : "Live Demo"}</span>
             </MotionAnchor>
           : system.sandbox_index_url
-            ? <MotionLink className="post-action is-demo" href={systemUrl + "#preview-heading"}>
+            ? <Link className="post-action is-demo" href={systemUrl + "#preview-heading"}>
                 <ExternalLink size={15} aria-hidden="true" /><span>Live Demo</span>
-              </MotionLink>
+              </Link>
             : <Link className="post-action is-demo" href={systemUrl}>Review →</Link>}
       </footer>
       {management}

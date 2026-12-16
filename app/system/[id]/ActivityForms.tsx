@@ -1,10 +1,10 @@
 "use client";
 
-import { useActionState, useId, useRef, useState } from "react";
+import { useOptimistic, useActionState, useId, useRef, useState } from "react";
 import { Handshake, ThumbsUp, X } from "lucide-react";
 import { useAnimationControls } from "motion/react";
 import { burstOrigin, celebrate } from "@/components/ui/celebration";
-import { AnimatedCounter, MotionButton, SpringModal } from "@/components/ui/motion-primitives";
+import { MotionButton, SpringModal } from "@/components/ui/motion-primitives";
 import { prefersReducedMotion } from "@/components/ui/use-prefers-reduced-motion";
 import { collabRoles, type VoteSummary } from "@/lib/collaboration";
 import { decideCollabRequest, sendCollabRequest, setUpvote } from "./activity-actions";
@@ -13,10 +13,12 @@ export function UpvoteButton({ systemId, feedbackId, vote }: {
   systemId: string; feedbackId: string; vote: VoteSummary;
 }) {
   const button = useRef<HTMLButtonElement>(null);
+  const [shown, update] = useOptimistic(vote);
   const pop = useAnimationControls();
   const [error, action, pending] = useActionState(async () => {
     const origin = burstOrigin(button.current);
-    const result = await setUpvote(systemId, feedbackId, !vote.voted);
+    update({ voted: !vote.voted, count: vote.count + (vote.voted ? -1 : 1) });
+    const result = await setUpvote(systemId, feedbackId, !vote.voted).catch(() => "Vote failed. Try again.");
     if (!result && !prefersReducedMotion()) {
       if (button.current) {
         pop.set({ scale: 1.1 });
@@ -28,8 +30,8 @@ export function UpvoteButton({ systemId, feedbackId, vote }: {
   }, "");
   return (
     <form action={action}>
-      <MotionButton ref={button} animate={pop} type="submit" className="button vote-button" aria-pressed={vote.voted} disabled={pending}>
-        <ThumbsUp size={16} aria-hidden="true" />Good catch <span className="vote-count"><AnimatedCounter value={vote.count} /></span>
+      <MotionButton ref={button} animate={pop} type="submit" className="button vote-button" aria-pressed={shown.voted} disabled={pending}>
+        <ThumbsUp size={16} aria-hidden="true" />Good catch <span className="vote-count">{shown.count}</span>
       </MotionButton>
       {error && <p className="error" role="alert">{error}</p>}
     </form>

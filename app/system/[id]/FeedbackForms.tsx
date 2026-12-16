@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useOptimistic, useActionState, useRef, useState } from "react";
 import { BadgeCheck, Check, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
 import { burstOrigin, celebrate } from "@/components/ui/celebration";
@@ -17,23 +17,26 @@ const tags = {
 } as const;
 
 export function FeedbackForm({ systemId, parent, group }: { systemId: string; parent?: string; group?: string }) {
-  const [category, setCategory] = useState<string>(group ?? "Security Loophole");
+  const [category, setCategory] = useState<string>(parent ? "Reply" : "Security Loophole");
+  const [draft, preview] = useOptimistic("");
   const [content, setContent] = useState("");
   const [status, action, busy] = useActionState(async (_: FeedbackResult | null, data: FormData) => {
     if (!content.trim()) return {ok:false,message:"Enter a review first."};
     const tag = tags[category as keyof typeof tags];
-    data.set("category", tag ?? category);
-    data.set("content", (parent ? "[reply:"+parent+"] " : tag ? "["+category+"] " : "") + content.trim());
-    const result = await submitFeedback(systemId, data);
+    data.set("category", group ?? tag ?? category);
+    data.set("content", (parent ? "[reply:"+parent+"] " : "") + (tag ? "["+category+"] " : "") + content.trim());
+    preview(content);
+    const result = await submitFeedback(systemId, data).catch(() => ({ok:false,message:"Could not post. Your draft is still here."}));
     if (result.ok) setContent("");
     return result;
   }, null);
   return (
     <form action={action} className="fields feedback-form">
-      {!parent && <label>Category<select name="category" required value={category} onChange={(event) => setCategory(event.target.value)}>
-        {[...Object.keys(tags), ...categories].map((value) => <option key={value}>{value}</option>)}
-      </select></label>}
-      <label>Feedback<textarea name="content" rows={4} maxLength={2940} required readOnly={busy} value={content} onChange={(event) => setContent(event.target.value)} /></label>
+      {draft && <article className="optimistic-review" role="status"><strong>You · Sending…</strong><p className="preserve">{draft}</p></article>}
+      <label>Category<select name="category" required value={category} onChange={(event) => setCategory(event.target.value)}>
+        {[...Object.keys(tags), ...(parent ? ["Reply"] : categories)].map((value) => <option key={value}>{value}</option>)}
+      </select></label>
+      <label>Feedback<textarea placeholder="Write your review. Wrap code in triple backticks." name="content" rows={4} maxLength={2940} required readOnly={busy} value={content} onChange={(event) => setContent(event.target.value)} /></label>
       <MotionButton type="submit" disabled={busy || !content.trim()} className="button primary">{busy ? "Posting…" : parent ? "Send reply" : "Post feedback"}</MotionButton>
       {status && <p role={status.ok ? "status" : "alert"} className={status.ok ? "notice" : "error"}>{status.message}</p>}
     </form>

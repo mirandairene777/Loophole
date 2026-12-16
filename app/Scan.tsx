@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import ShareReport from "@/components/ShareReport";
+import Link from "@/components/PendingLink";
 import Script from "next/script";
 import { billingMetrics } from "@/src/lib/billing-predictor";
 import type { AnalysisResult } from "@/src/lib/rls-analyzer";
@@ -272,9 +273,9 @@ export default function Scan({
               (billingMetrics.databaseSize.free * 1e6) / rowKB / 1000,
             )}{" "}
             days before indexes. Assumes an empty database.{" "}
-            <a className="underline" href="/billing">
+            <Link className="underline" href="/billing">
               Check actual usage
-            </a>
+            </Link>
           </p>
           <ShareReport title="Schema review" summary={result.tables.length + " tables checked · " + result.findings.length + " RLS findings. Estimated free-tier runway: " + days + " days at 1,000 inserts/day."} />
           {pro && (
@@ -347,9 +348,9 @@ export default function Scan({
               </button>
             </>
           ) : (
-            <a className="button" href="/login?next=/scanner%23pricing">
+            <Link className="button" href="/login?next=/scanner%23pricing">
               Sign in for Pro
-            </a>
+            </Link>
           )
         ) : (
           <p>Checkout is currently unavailable.</p>

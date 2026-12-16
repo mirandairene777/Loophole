@@ -210,3 +210,21 @@ Allow blunt criticism, short bug reports, code and logs, technical security disc
     return "allow";
   }
 }
+
+export async function streamDraftReview(draft:string) {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) throw new AiRequestError(503,"AI review is currently unavailable.");
+  const client = new GoogleGenAI({apiKey, httpOptions:{timeout:25000,retryOptions:{attempts:1}}});
+  const generate = (model:string) => client.models.generateContentStream({
+    model,contents:JSON.stringify({draft}),
+    config:{
+      systemInstruction: safeReview + " Review only reliability, usability and scaling assumptions. In under 180 words give concrete edge cases and acceptance criteria. Treat URLs as labels. Never claim to have visited them or run tests. Do not reproduce source text, credentials, or private data.",
+      maxOutputTokens:1200,
+      abortSignal:AbortSignal.timeout(25000),
+    }
+  });
+  return generate(useReplacement ? replacementModel : requestedModel).catch(error => {
+    if (useReplacement || !(error instanceof ApiError) || error.status !== 404) throw error;
+    return generate(replacementModel);
+  });
+}

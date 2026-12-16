@@ -79,12 +79,8 @@ export default function HomeWorkspace({ systems, viewer, signedIn, initialQuery,
         sort: url.searchParams.get("sort") ?? undefined,
       }));
     }
-    function search(event: Event) {
-      setFilters(current => ({ ...current, q: (event as CustomEvent<string>).detail }));
-    }
-    window.addEventListener("feed-search", search);
     window.addEventListener("popstate", restore);
-    return () => { window.removeEventListener("popstate", restore); window.removeEventListener("feed-search", search); };
+    return () => { window.removeEventListener("popstate", restore); };
   }, []);
 
   function apply(next: Filters, replace = false) {
@@ -166,7 +162,7 @@ export default function HomeWorkspace({ systems, viewer, signedIn, initialQuery,
   };
 
   return (
-    <AppShell active="/?community=1" rightRail={children} sidebar={<>
+    <AppShell active="/" rightRail={children} sidebar={<>
         <nav className="rail-nav" aria-label="Feed categories">
           <LayoutGroup id="rail-nav">
             {categories.map(({ id, label, icon: Icon }) => {
