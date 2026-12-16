@@ -16,7 +16,7 @@ export function stackLabel(tag: string) {
 }
 
 const tools = [
-  { href: "/", label: "Feed", icon: Rss },
+  { href: "/?community=1", label: "Feed", icon: Rss },
   { href: "/audit", label: "Policy & Schema Audit", icon: ShieldCheck },
   { href: "/billing", label: "Free-Tier Speedometer", icon: Activity },
 ] as const;
@@ -37,7 +37,7 @@ function ToolLinks({ active }: { active: ActiveTool }) {
 function FeedLinks({ mySystems }: { mySystems: string }) {
   return <><nav className="rail-nav" aria-label="Feed categories">
     {feedCategories.map(({ id, label, icon: Icon }) => (
-      <Link key={id} className="rail-link" href={id === "all" ? "/" : `/?filter=${id}`} prefetch={false}>
+      <Link key={id} className="rail-link" href={id === "all" ? "/?community=1" : `/?filter=${id}`} prefetch={false}>
         <Icon size={15} aria-hidden="true" /><span>{label}</span>
       </Link>
     ))}

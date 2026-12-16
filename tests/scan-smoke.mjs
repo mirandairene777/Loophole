@@ -10,8 +10,8 @@ try {
   await page.goto(base, { waitUntil: "domcontentloaded" });
   const scan = page.locator("#scan");
   const input = scan.locator("textarea");
-  for (const name of ["Invoices", "Event log", "Team notes"]) {
-    await scan.getByText("Example · " + name).click();
+  for (const name of ["Invoices", "Event Log", "Team Notes"]) {
+    await scan.getByText(name + " ·").click();
     await scan.locator("[aria-live]").waitFor();
     console.log((await scan.locator("[aria-live]").innerText()).slice(0, 90));
   }
@@ -24,7 +24,7 @@ try {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   );
-  const run = scan.getByText("Run free scan");
+  const run = scan.getByText("Scan Schema Free");
   await input.fill("bad sql");
   await run.click();
   await scan.getByRole("alert").waitFor();
@@ -49,7 +49,9 @@ try {
     sql,
     sql + " -- 2",
   ]) {
-    await input.fill(text);
+    const repo = text.startsWith("https:");
+    await scan.getByText(repo ? "GitHub Repo URL" : "Paste SQL / Migration").click();
+    await (repo ? scan.locator('input[type=url]') : input).fill(text);
     await run.click();
     await scan.getByText(/orders · RLS off/).waitFor();
   }

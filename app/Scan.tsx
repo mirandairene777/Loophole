@@ -5,20 +5,22 @@ import { billingMetrics } from "@/src/lib/billing-predictor";
 import type { AnalysisResult } from "@/src/lib/rls-analyzer";
 import { privateWorkflow } from "@/src/lib/cli-setup";
 
+import { CodeXml, GitBranch, LockKeyhole, ArrowRight } from "lucide-react";
+
 const examples = [
   [
     "Invoices",
     "Missing RLS",
-    "create table public.invoices (id uuid primary key, user_id uuid, amount numeric);",
+    "CREATE TABLE public.invoices (\n  id uuid PRIMARY KEY,\n  user_id uuid NOT NULL,\n  amount numeric(10, 2),\n  created_at timestamp DEFAULT now()\n);",
   ],
   [
-    "Event log",
-    "Payload growth",
+    "Event Log",
+    "Growth",
     "create table public.events (id uuid primary key, user_id uuid, payload jsonb);\nalter table public.events enable row level security;",
   ],
   [
-    "Team notes",
-    "Owner policy",
+    "Team Notes",
+    "Policy",
     "create table public.notes (id uuid primary key, user_id uuid, body text);\nalter table public.notes enable row level security;\ncreate policy own_notes on public.notes for select to authenticated using (auth.uid() = user_id);",
   ],
 ];
@@ -85,7 +87,15 @@ export default function Scan({
   user?: string;
   price?: string;
 }) {
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(examples[0][2]);
+  const [repo, setRepo] = useState(false);
+  const [url, setUrl] = useState("");
+  const [copied, setCopied] = useState(false);
+  function switchMode(next: boolean) {
+    setRepo(next);
+    setReport(undefined);
+    setError("");
+  }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [report, setReport] = useState<{
@@ -108,14 +118,16 @@ export default function Scan({
     setBusy(true);
     setError("");
     setReport(undefined);
-    if (sample) setInput(sample);
+    setCopied(false);
+    if (sample) { setRepo(false); setInput(sample); }
     try {
       const used = Number(localStorage.getItem("loophole.scans"));
       if (!sample && !pro && used >= 3)
         throw Error(
           "You’ve used all three reports. Run npx loophole-check locally or choose Pro.",
         );
-      const sql = await migrations(sample || input.trim());
+      if (!sample && repo && !url.trim().startsWith("https://github.com/")) throw Error("Enter a public GitHub repository URL.");
+      const sql = sample || (repo ? await migrations(url.trim()) : input.trim());
       if (sql.length > limit) throw Error("Paste a smaller migration.");
       const { analyzeRlsSchema } = await import("@/src/lib/rls-analyzer");
       const result = analyzeRlsSchema(sql);
@@ -177,60 +189,37 @@ export default function Scan({
     t.columns.some((c) => /payload|body|content|metadata|blob/i.test(c)),
   );
   const rowKB = wide?.length ? 4 : 1;
+  const days = Math.floor(billingMetrics.databaseSize.free * 1000 / rowKB);
   return (
-    <section id="scan" className="panel mb-5 space-y-4 p-5 text-sm">
-      <div className="mono text-xs text-emerald-400">
-        SUPABASE / POLICY CHECK
-      </div>
-      <h1 className="text-3xl font-semibold tracking-tight">
-        Who can read your rows?
-      </h1>
-      <p>
-        Check row security and estimate database growth before you deploy. No
-        signup.
-      </p>
-      <textarea
-        className="w-full rounded-lg border border-slate-700 bg-black/30 p-3 font-mono text-sm"
-        rows={5}
-        aria-label="SQL or public GitHub repository URL"
-        maxLength={limit}
-        disabled={busy}
-        placeholder={
-          "Paste CREATE TABLE and policies here\nor https://github.com/owner/repo"
-        }
-        value={input}
-        onChange={(e) => {
-          setInput(e.target.value);
-          setReport(undefined);
-          setError("");
-        }}
-      />
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          className="button primary"
-          disabled={busy || !input.trim()}
-          onClick={() => run()}
-        >
-          {busy ? "Checking…" : "Run free scan"}
-        </button>
-        <span className="text-xs text-slate-400">
-          SQL stays in this browser. Use repos you manage.
-        </span>
-      </div>
-      <div className="grid gap-2 sm:grid-cols-3">
-        {examples.map(([name, detail, sql]) => (
-          <button
-            className="rounded-lg border border-slate-700 p-3 text-left hover:border-emerald-400"
-            key={name}
-            disabled={busy}
-            onClick={() => run(sql)}
-          >
-            <span className="block text-xs text-slate-400">
-              Example · {name}
-            </span>
-            {detail} ↗
+    <section id="scan">
+      <header>
+        <h1>Who can read your rows?</h1>
+        <p>Find gaps in Supabase row-level security and estimate when you’ll outgrow the free tier.</p>
+      </header>
+      <div className="bench">
+        <div className="modes">
+          <button disabled={busy} aria-pressed={!repo} onClick={() => switchMode(false)}><CodeXml size={17}/>Paste SQL / Migration</button>
+          <button disabled={busy} aria-pressed={repo} onClick={() => switchMode(true)}><GitBranch size={16}/>GitHub Repo URL</button>
+        </div>
+        {repo ? <div className="repo">
+          <label>Public repository with SQL files in <code>supabase/migrations</code>
+            <input disabled={busy} type="url" placeholder="https://github.com/owner/repo" value={url} onChange={e => { setUrl(e.target.value); switchMode(true); }}/>
+          </label>
+        </div> : <div className="editor">
+          <pre aria-hidden="true">{input.split("\n").map((line,i) => <span key={i}><em>{i+1}</em>{line.split(/(\b(?:create|table|primary|key|not|null|default|alter|enable|row|level|security|policy|on|for|select|using|to|uuid|numeric|timestamp|jsonb|text|now)\b)/gi).map((part,j) => j%2 ? <b key={j}>{part}</b> : part)}{"\n"}</span>)}</pre>
+          <textarea aria-label="SQL migration" spellCheck={false} wrap="off" maxLength={limit} disabled={busy} value={input}
+            placeholder="Paste CREATE TABLE statements and policies"
+            onScroll={e => { const t=e.currentTarget; t.previousElementSibling?.scrollTo(t.scrollLeft,t.scrollTop); }}
+            onChange={e => { setInput(e.target.value); switchMode(false); }}/>
+        </div>}
+        <div className="samples">{examples.map(([name,detail,sql]) =>
+          <button key={name} disabled={busy} onClick={() => run(sql)}>{name} · {detail}</button>)}</div>
+        <div className="run"><span><LockKeyhole size={14}/> Local scan · No signup required</span>
+          <button className="action green" disabled={busy || !(repo ? url : input).trim()}
+            onClick={() => run(repo ? undefined : examples.find(x => x[2] === input)?.[2])}>
+            {busy ? "Checking…" : "Scan Schema Free"} <ArrowRight size={17}/>
           </button>
-        ))}
+        </div>
       </div>
       {error && (
         <p role="alert" className="text-amber-300">
@@ -242,26 +231,34 @@ export default function Scan({
           aria-live="polite"
           className="space-y-2 border-t border-slate-700 pt-4 break-words"
         >
-          <strong>
-            Tables checked · {result.tables.length} / RLS findings ·{" "}
-            {result.findings.length}
-          </strong>
+          <h2>Critical RLS Leaks · {result.tables.filter(t => !t.rlsEnabled).length}</h2>
+          {result.patch && <button className="action" onClick={async () => {
+            try { await navigator.clipboard.writeText(result.patch); setCopied(true); }
+            catch { setError("Clipboard unavailable. Select the SQL below."); }
+          }}>{copied ? "Copied" : "Copy Fix SQL"}</button>}
+          {result.patch && <details><summary>Review suggested SQL</summary><pre className="overflow-auto">{result.patch}</pre></details>}
           {result.findings.map((f, i) => (
             <p key={i} className="text-amber-300">
               L{f.line} · {f.message}
             </p>
           ))}
+          <h2>Row Exposure Matrix</h2>
           {result.tables.map((t) => (
-            <p key={t.name}>
+            <div key={t.name} className="overflow-auto">
               {t.name} · RLS {t.rlsEnabled ? "on" : "off"} · {t.policies.length}{" "}
               policies
-            </p>
+              <table><thead><tr><th>Role</th>{Object.keys(t.cells.anon).map(op => <th key={op}>{op}</th>)}</tr></thead>
+                <tbody>{Object.entries(t.cells).map(([role,cells]) => <tr key={role}><th>{role}</th>{Object.entries(cells).map(([op,state]) =>
+                  <td key={op} data-op={op} data-state={state}>{state.replaceAll("_"," ").toLowerCase()}</td>)}</tr>)}</tbody>
+              </table>
+            </div>
           ))}
           <p>
             Static checks only. Grants and runtime access need separate
             verification.
           </p>
-          <strong>Free database estimate</strong>
+          <h2>Free-Tier Runway Meter · {days} days</h2>
+          <meter aria-label="Days of runway within one year" max={365} value={Math.min(days,365)} />
           <p>
             {wide?.length
               ? "Potentially large fields in " +
@@ -309,15 +306,13 @@ export default function Scan({
           )}
         </div>
       )}
-      <div className="space-y-2 border-t border-slate-700 pt-3">
-        <p>
-          Free · 3 reports per browser, unlimited examples and{" "}
-          <code>npx loophole-check</code>
-        </p>
-        <p>
-          Pro · $9/month · Unlimited private CI checks, AI architecture and
-          security review, JSON exports.
-        </p>
+      <div id="pricing">
+        <article><h2>Free</h2><strong>$0</strong>
+          <p>3 reports per browser, unlimited examples and local scans with <code>npx loophole-check</code>.</p>
+          <a className="action" href="#scan">Scan for free</a>
+        </article>
+        <article><h2>Pro</h2><strong>$9<small>/mo</small></strong>
+          <p>Unlimited private CI checks, AI architecture and security reviews, and JSON exports.</p>
         {pro ? (
           <details>
             <summary>Set up private GitHub Actions</summary>
@@ -357,6 +352,7 @@ export default function Scan({
         ) : (
           <p>Checkout is currently unavailable.</p>
         )}
+        </article>
       </div>
     </section>
   );

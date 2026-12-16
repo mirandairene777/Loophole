@@ -43,7 +43,7 @@ function readQuery(query: FeedQuery) {
 type Filters = { filter: string; q: string; tech: string[]; sort: Sort };
 
 function feedUrl(filters: Filters) {
-  const params = new URLSearchParams();
+  const params = new URLSearchParams({ community: "1" });
   if (filters.filter !== "all") params.set("filter", filters.filter);
   if (filters.q.trim()) params.set("q", filters.q.trim());
   if (filters.sort !== "newest") params.set("sort", filters.sort);
@@ -162,7 +162,7 @@ export default function HomeWorkspace({ systems, viewer, signedIn, initialQuery,
   };
 
   return (
-    <AppShell active="/" rightRail={children} sidebar={<>
+    <AppShell active="/?community=1" rightRail={children} sidebar={<>
         <nav className="rail-nav" aria-label="Feed categories">
           <LayoutGroup id="rail-nav">
             {categories.map(({ id, label, icon: Icon }) => {
@@ -275,7 +275,7 @@ export default function HomeWorkspace({ systems, viewer, signedIn, initialQuery,
             ))
             : (
               <div className="panel empty">
-                <a className="button" href="#scan">Try an example audit</a>
+                <a className="button" href="/#scan">Try an example audit</a>
                 {filters.filter === "following" && !followedBuilders.size ? (
                   <>
                     <strong>{signedIn ? "You aren’t following any builders yet." : "Sign in to see your Following feed."}</strong>
