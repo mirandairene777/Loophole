@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import "./globals.css";
+import "./design.css";
 
 export const metadata: Metadata = {
   title: { default: "Loophole — System & Architecture Checker", template: "%s | Loophole" },

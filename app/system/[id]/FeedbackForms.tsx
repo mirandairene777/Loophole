@@ -9,21 +9,32 @@ import { usePrefersReducedMotion } from "@/components/ui/use-prefers-reduced-mot
 import { categories } from "@/lib/systems";
 import { deleteFeedback, submitFeedback, verifyFeedback, type FeedbackResult } from "./actions";
 
-export function FeedbackForm({ systemId }: { systemId: string }) {
-  const [category, setCategory] = useState<string>(categories[0]);
+const tags = {
+  "Security Loophole": "Security Gap",
+  "UX Friction": "UI Suggestion",
+  "Scale Bottleneck": "Logic Loophole",
+  "Architecture Tip": "Logic Loophole",
+} as const;
+
+export function FeedbackForm({ systemId, parent, group }: { systemId: string; parent?: string; group?: string }) {
+  const [category, setCategory] = useState<string>(group ?? "Security Loophole");
   const [content, setContent] = useState("");
   const [status, action, busy] = useActionState(async (_: FeedbackResult | null, data: FormData) => {
+    if (!content.trim()) return {ok:false,message:"Enter a review first."};
+    const tag = tags[category as keyof typeof tags];
+    data.set("category", tag ?? category);
+    data.set("content", (parent ? "[reply:"+parent+"] " : tag ? "["+category+"] " : "") + content.trim());
     const result = await submitFeedback(systemId, data);
     if (result.ok) setContent("");
     return result;
   }, null);
   return (
     <form action={action} className="fields feedback-form">
-      <label>Category<select name="category" required value={category} onChange={(event) => setCategory(event.target.value)}>
-        {categories.map((value) => <option key={value}>{value}</option>)}
-      </select></label>
-      <label>Feedback<textarea name="content" rows={4} maxLength={3000} required readOnly={busy} value={content} onChange={(event) => setContent(event.target.value)} /></label>
-      <MotionButton type="submit" disabled={busy} className="button primary">{busy ? "Posting…" : "Post feedback"}</MotionButton>
+      {!parent && <label>Category<select name="category" required value={category} onChange={(event) => setCategory(event.target.value)}>
+        {[...Object.keys(tags), ...categories].map((value) => <option key={value}>{value}</option>)}
+      </select></label>}
+      <label>Feedback<textarea name="content" rows={4} maxLength={2940} required readOnly={busy} value={content} onChange={(event) => setContent(event.target.value)} /></label>
+      <MotionButton type="submit" disabled={busy || !content.trim()} className="button primary">{busy ? "Posting…" : parent ? "Send reply" : "Post feedback"}</MotionButton>
       {status && <p role={status.ok ? "status" : "alert"} className={status.ok ? "notice" : "error"}>{status.message}</p>}
     </form>
   );

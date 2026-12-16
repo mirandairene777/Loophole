@@ -1,4 +1,5 @@
 "use client";
+import ShareReport from "@/components/ShareReport";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshCw, ShieldCheck } from "lucide-react";
@@ -105,6 +106,7 @@ export default function AiAuditPanel({ systemId, architecture, initialAudit, own
             ))}
           </div>
           {publishedAudit.loopholes.length === 0 && <p className="ai-note">This audit found no distinct findings grounded in the submitted details.</p>}
+          <ShareReport title="Stress test review" summary={publishedAudit.loopholes.map(f => f.title + " — " + f.scenario).join("\n")} />
           <div className="audit-questions">
             <h3>Thesis Defense / Client Questions</h3>
             <ol>{publishedAudit.defense_questions.map((question) => <li key={question}>{question}</li>)}</ol>

@@ -11,6 +11,7 @@ import { timeAgo } from "@/lib/time";
 import BuilderAvatar from "./BuilderAvatar";
 import HunterBadge from "./HunterBadge";
 import { MotionAnchor, MotionLink } from "./ui/motion-primitives";
+import { Badge } from "./ui/badge";
 import StarButton from "./StarButton";
 
 function techLabel(tag: string) {
@@ -24,11 +25,13 @@ export function Creator({ system }: { system: System }) {
     <div className="creator-copy">
       <div className="creator-line">
         <strong>{creator?.full_name || displayHandle(creator?.username)}</strong>
+        {creator && creator.loophole_points >= 10 && !system.demo && <Badge className="text-emerald-300">Verified catch</Badge>}
         {creator && <HunterBadge points={creator.loophole_points} />}
         <span className="post-time mono" suppressHydrationWarning>· {timeAgo(system.created_at)}</span>
       </div>
       <div className="creator-sub">
-        {creator?.username && <Link className="handle mono" href={profileUrl(creator.username)}>@{displayHandle(creator.username)}</Link>}
+        {system.demo && <Badge>Sample</Badge>}
+        {!system.demo && creator?.username && <Link className="handle mono" href={profileUrl(creator.username)}>@{displayHandle(creator.username)}</Link>}
         {creator && <span className="role">{creator.role_tag}</span>}
       </div>
     </div>
@@ -48,7 +51,7 @@ export function Preview({ system, priority = false }: { system: System; priority
 export function DemoLink({ system }: { system: System }) {
   const url = system.demo ? system.live_demo_url : httpsUrl(system.live_demo_url);
   return url ? <MotionAnchor className="button" href={url} target="_blank" rel="noopener noreferrer">
-    Test Live Demo <ArrowUpRight size={16} aria-hidden="true" />
+    {url.startsWith("https://github.com/") ? "View repository" : "Live demo"} <ArrowUpRight size={16} aria-hidden="true" />
   </MotionAnchor> : null;
 }
 
@@ -67,7 +70,8 @@ export default function SystemCard({ system, priority, signedIn, onOptimisticSta
   const tier = score === null ? null : readinessTier(score);
   const demoUrl = system.demo ? system.live_demo_url : httpsUrl(system.live_demo_url);
   const systemUrl = "/system/" + system.id;
-  const canPreview = Boolean(demoUrl || system.sandbox_index_url);
+  const repository = demoUrl?.startsWith("https://github.com/");
+  const canPreview = Boolean((demoUrl && !repository) || system.sandbox_index_url);
   const topFinding = system.top_finding ?? system.feedback?.find(
     ({ category, is_verified }) => is_verified && isLoophole(category),
   )?.content.trim().split(/\r?\n/, 1)[0]?.slice(0, 180);
@@ -86,9 +90,9 @@ export default function SystemCard({ system, priority, signedIn, onOptimisticSta
           <span className="chip architecture-pill">{architectureType(system.architecture_type)}</span>
           {tier
             ? <span className={"chip readiness-badge readiness-" + tier.tone} title={tier.label}>
-                AI Readiness Score: <span className="mono">{score}%</span>
+                AI · <span className="mono">{score}/100 {tier.label}</span>
               </span>
-            : <span className="chip">Readiness pending</span>}
+            : <span className="chip">{loopholes ? loopholes + " found" : system.demo ? "Peer review" : "Readiness pending"}</span>}
         </div>
         {!!system.tech_stack.length && (
           <div className="chips post-tech">
@@ -101,14 +105,14 @@ export default function SystemCard({ system, priority, signedIn, onOptimisticSta
           <TriangleAlert size={15} aria-hidden="true" />
           <span><strong>Top Finding:</strong> {topFinding}</span>
         </div>}
-        <div className="post-preview">
+        {(canPreview || system.thumbnail_url) && <div className="post-preview">
           <Preview system={system} priority={priority} />
           {canPreview && (
             <Link className="preview-launch" href={systemUrl + "#preview-heading"}>
-              <Play size={13} fill="currentColor" aria-hidden="true" />Launch Interactive Sandbox
+              <Play size={13} fill="currentColor" aria-hidden="true" />{system.sandbox_index_url ? "Launch Sandbox" : "Open preview"}
             </Link>
           )}
-        </div>
+        </div>}
       </div>
 
       <footer className="post-actions">
@@ -118,22 +122,20 @@ export default function SystemCard({ system, priority, signedIn, onOptimisticSta
         </MotionLink>
         <MotionLink className="post-action" href={systemUrl + "#feedback-board"}>
           <MessageSquare size={15} aria-hidden="true" />
-          <span>{comments} {comments === 1 ? "Comment" : "Comments"}</span>
+          <span>{comments} {comments === 1 ? "Reply" : "Replies"}</span>
         </MotionLink>
         <MotionLink className="post-action" href={systemUrl + "#collab"}>
           <Handshake size={15} aria-hidden="true" /><span>Collab</span>
         </MotionLink>
         {demoUrl
           ? <MotionAnchor className="post-action is-demo" href={demoUrl} target="_blank" rel="noopener noreferrer">
-              <ExternalLink size={15} aria-hidden="true" /><span>Live Demo</span>
+              <ExternalLink size={15} aria-hidden="true" /><span>{repository ? "Repository" : "Live Demo"}</span>
             </MotionAnchor>
           : system.sandbox_index_url
             ? <MotionLink className="post-action is-demo" href={systemUrl + "#preview-heading"}>
                 <ExternalLink size={15} aria-hidden="true" /><span>Live Demo</span>
               </MotionLink>
-            : <span className="post-action is-muted" aria-disabled="true">
-                <ExternalLink size={15} aria-hidden="true" /><span>No Demo</span>
-              </span>}
+            : <Link className="post-action is-demo" href={systemUrl}>Review →</Link>}
       </footer>
       {management}
     </article>

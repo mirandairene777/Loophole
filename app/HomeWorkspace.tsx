@@ -2,7 +2,7 @@
 
 import { useEffect, useOptimistic, useState } from "react";
 import Link from "next/link";
-import { Star, Trophy, UserRound } from "lucide-react";
+import { Star, UserRound } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import QuickComposer from "@/components/QuickComposer";
 import AppShell, { feedCategories as categories, feedStacks as railTech, stackLabel } from "@/components/AppShell";
@@ -79,8 +79,12 @@ export default function HomeWorkspace({ systems, viewer, signedIn, initialQuery,
         sort: url.searchParams.get("sort") ?? undefined,
       }));
     }
+    function search(event: Event) {
+      setFilters(current => ({ ...current, q: (event as CustomEvent<string>).detail }));
+    }
+    window.addEventListener("feed-search", search);
     window.addEventListener("popstate", restore);
-    return () => window.removeEventListener("popstate", restore);
+    return () => { window.removeEventListener("popstate", restore); window.removeEventListener("feed-search", search); };
   }, []);
 
   function apply(next: Filters, replace = false) {
@@ -183,9 +187,6 @@ export default function HomeWorkspace({ systems, viewer, signedIn, initialQuery,
             })}
           </LayoutGroup>
           <div className="rail-divider" />
-          <Link className="rail-link" href="/leaderboard" prefetch={false}>
-            <Trophy size={15} aria-hidden="true" /><span>Leaderboard</span>
-          </Link>
           <Link className="rail-link" href={mySystems} prefetch={false}>
             <UserRound size={15} aria-hidden="true" /><span>My Systems</span>
           </Link>
@@ -275,7 +276,7 @@ export default function HomeWorkspace({ systems, viewer, signedIn, initialQuery,
             ))
             : (
               <div className="panel empty">
-                <a className="button" href="/#scan">Try an example audit</a>
+                <a className="button" href="/scanner">Try an example audit</a>
                 {filters.filter === "following" && !followedBuilders.size ? (
                   <>
                     <strong>{signedIn ? "You aren’t following any builders yet." : "Sign in to see your Following feed."}</strong>

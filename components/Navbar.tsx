@@ -22,8 +22,8 @@ export default async function Navbar() {
 
         <div className="nav-actions">
           {viewer && <MotionPoints value={viewer.profile?.loophole_points ?? 0} />}
-          <MotionLink className="nav-post" href={viewer ? "/post" : loginUrl("/post")}>
-            <Plus size={15} aria-hidden="true" />Post
+          <MotionLink aria-label="Share System" className="nav-post" href={viewer ? "/post" : loginUrl("/post")}>
+            <Plus size={15} aria-hidden="true" /><span>Share System</span>
           </MotionLink>
           {viewer ? (
             <>

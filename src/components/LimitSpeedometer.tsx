@@ -1,4 +1,5 @@
 "use client";
+import ShareReport from "@/components/ShareReport";
 
 import { Activity, CalendarDays, CircleDollarSign, Database, FolderOpen, Gauge, History, Presentation, Save, Users, Webhook, Zap } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -156,6 +157,7 @@ export default function LimitSpeedometer({ onWorkspace }: { onWorkspace: (intent
       <header className={styles.header}>
         <div>
           <h1 id="speedometer-title">Free-Tier Speedometer</h1>
+          <ShareReport title="Free-tier forecast" summary={resource.key + " is projected to reach " + shownPercent + "% of the free allowance by month end. What would you optimize first?"} />
           <p>See whether your Supabase project will stay within its free limit.</p>
         </div>
         <button type="button" className="button" onClick={() => onWorkspace({ kind: "history" })}>

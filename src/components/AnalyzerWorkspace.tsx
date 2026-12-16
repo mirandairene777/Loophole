@@ -1,5 +1,6 @@
 "use client";
 
+import StudioTabs from "@/components/StudioTabs";
 import { useEffect, useState } from "react";
 import LimitSpeedometer from "./LimitSpeedometer";
 import RlsAnalyzer from "./RlsAnalyzer";
@@ -11,7 +12,7 @@ export default function AnalyzerWorkspace({ signedIn, tool }: { signedIn: boolea
     const workspaceId = new URLSearchParams(window.location.search).get("workspace");
     if (workspaceId) setIntent({ kind: "history", workspaceId });
   }, []);
-  return <div className="tool-content">
+  return <div className="tool-content"><StudioTabs />
     {tool === "audit" ? <RlsAnalyzer signedIn={signedIn} onWorkspace={setIntent} /> : <LimitSpeedometer onWorkspace={setIntent} />}
     {intent && <WorkspaceDialog intent={intent} signedIn={signedIn} onClose={() => setIntent(null)} />}
   </div>;

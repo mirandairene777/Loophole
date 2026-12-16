@@ -1,10 +1,10 @@
 .speedometer {
-  --cluster-bg: #0d1117;
-  --cluster-panel: #161b22;
-  --cluster-border: #30363d;
+  --cluster-bg: #09090b;
+  --cluster-panel: #111113;
+  --cluster-border: #27272a;
   --cluster-text: #e6edf3;
   --cluster-muted: #9da7b3;
-  --cluster-blue: #58a6ff;
+  --cluster-blue: #34d399;
   display: grid;
   gap: 16px;
   color: var(--cluster-text);

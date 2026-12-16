@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { architectureOptions, architectureType, defaultArchitecture, missingReadinessMigration } from "@/lib/readiness";
 import { maxSchemaLength } from "@/lib/sandbox";
 import { prepareSandbox, uploadSandbox } from "@/lib/sandbox-upload";
@@ -11,7 +11,17 @@ const imageExtensions: Record<string, string> = {
   "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif",
 };
 
-export default function PostForm() {
+export default function PostForm({review}:{review:boolean}) {
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const raw = review && sessionStorage.getItem("reviewDraft");
+    if (!raw || !form.current) return;
+    const {title,summary} = JSON.parse(raw);
+    for (const [name,value] of [["title", title],["tagline","Please review these findings and suggest what to test next."],["description",summary]]) {
+      const field = form.current.elements.namedItem(name);
+      if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.value = value;
+    }
+  }, [review]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [progress, setProgress] = useState("");
@@ -92,7 +102,7 @@ export default function PostForm() {
   }
 
   return (
-    <form onSubmit={publish} className="fields">
+    <form ref={form} onSubmit={publish} className="fields">
       {error && <p role="alert" className="error">{error}</p>}
       <label>Title<input name="title" required maxLength={100} /></label>
       <label>Tagline<input name="tagline" required maxLength={180} /></label>
@@ -129,7 +139,7 @@ export default function PostForm() {
           }}>Remove build</button>
         </div>}
       </div>
-      <label id="live-url" className="scroll-mt-24">Live demo URL<input name="live_demo_url" type="url" maxLength={2048} placeholder="https://" />
+      <label id="live-url" className="scroll-mt-24">Live demo or GitHub repository URL<input name="live_demo_url" type="url" maxLength={2048} placeholder="https://" />
         <small>Use your hosted demo as an alternative to a ZIP.</small>
       </label>
       <label>Screenshot<input type="file" name="thumbnail" accept={Object.keys(imageExtensions).join(",")} /><small>JPG, PNG, WebP, or GIF, up to 4 MB.</small></label>

@@ -25,6 +25,8 @@ export default async function SystemPage({ params }: { params: Promise<{ id: str
   const [system, viewer] = await Promise.all([getSystem(id), getViewer()]);
   if (!system) notFound();
   const feedback = system.feedback ?? [];
+  const parentOf = (text: string) => text.match(/^\[reply:([a-z0-9-]+)\] /i)?.[1];
+  const roots = new Set(feedback.filter(f => !parentOf(f.content)).map(f => f.id));
   const viewerId = viewer?.user.id;
   const owner = viewerId === system.user_id;
   const architecture = architectureType(system.architecture_type);
@@ -37,7 +39,7 @@ export default async function SystemPage({ params }: { params: Promise<{ id: str
     (!geminiEnabled ? "Configure Gemini to generate new audits." : null);
   const next = loginUrl("/system/" + id);
   const sandboxUrl = sandboxPreviewUrl(supabaseUrl, system.sandbox_index_url, system.user_id);
-  const previewSource = sandboxUrl ?? (system.demo ? system.live_demo_url : httpsUrl(system.live_demo_url));
+  const previewSource = sandboxUrl ?? (system.demo ? system.live_demo_url : system.live_demo_url?.startsWith("https://github.com/") ? null : httpsUrl(system.live_demo_url));
 
   return (
     <main className="detail-page">
@@ -55,10 +57,10 @@ export default async function SystemPage({ params }: { params: Promise<{ id: str
           <p>{system.tagline}</p>
           <div className="chips">{system.tech_stack.map((tech) => <span key={tech} className="chip">{tech}</span>)}</div>
         </div>
-        <Preview system={system} priority />
+        {system.thumbnail_url && <Preview system={system} priority />}
         <div className="detail-body">
           <div className="detail-actions" id="collab">
-            {sandboxUrl && <DemoLink system={system} />}
+            {system.live_demo_url && <DemoLink system={system} />}<span className="chip">{architecture}</span>
             {activity && !owner && <CollabInvite system={system} viewerId={viewerId} request={activity.ownRequest} />}
           </div>
           <h2>System flow</h2>
@@ -70,28 +72,36 @@ export default async function SystemPage({ params }: { params: Promise<{ id: str
       </article>
       {previewSource && <SandboxPlayer key={previewSource} title={system.title} source={previewSource}
         uploaded={Boolean(sandboxUrl)} sample={system.demo} />}
-      <AiAuditPanel key={"audit-" + id} systemId={id} architecture={architecture} initialAudit={savedAudit.audit}
-        owner={owner && !system.demo} unavailable={auditUnavailable} />
+      {system.demo ? <section className="panel studio-intro"><h2>AI Stress-Tester</h2><p>Explore a sample report for {system.title}.</p><Link className="button" href={"/stress?sample="+id}>Open sample report →</Link></section> : <AiAuditPanel key={"audit-" + id} systemId={id} architecture={architecture} initialAudit={savedAudit.audit}
+        owner={owner && !system.demo} unavailable={auditUnavailable} />}
       <PanelistChat key={"panelist-" + id} systemId={id} enabled={geminiEnabled} />
       {activity && owner && <CollabInbox systemId={id} requests={activity.requests} />}
       <section className="panel detail-body board" id="feedback-board">
-        <h2>Feedback Board</h2>
+        <h2>Peer reviews</h2>
         {!system.demo && !activity && <p className="notice">The Phase 2 migration enables upvotes and collaboration requests.</p>}
         {categories.map((category) => {
-          const entries = feedback.filter((item) => item.category === category);
+          const entries = feedback.filter(item => item.category === category && !roots.has(parentOf(item.content) ?? ""))
+            .flatMap(root => [root, ...feedback.filter(f => parentOf(f.content) === root.id).reverse()]);
+          if (!entries.length) return null;
           return <section key={category} className="feedback-category">
             <h3>{category} <span className="chip">{entries.length}</span></h3>
             {entries.length === 0 && <p className="muted">No feedback in this category yet.</p>}
             {entries.map((item) => {
+              const parent = parentOf(item.content);
+              const tag = item.content.match(/^\[(Security Loophole|UX Friction|Scale Bottleneck|Architecture Tip)\] /)?.[1];
               const vote = activity?.votes.get(item.id) ?? { count: 0, voted: false };
               return (
-                <article key={item.id} id={"feedback-" + item.id} className="feedback-entry">
+                <article key={item.id} id={"feedback-" + item.id} className={parent ? "feedback-entry reply" : "feedback-entry"}>
                   <div className="creator"><BuilderAvatar profile={item.author} size={27} />
                     <strong>{item.author?.full_name || item.author?.username || "Member"}</strong>
-                    {item.author?.username && <Link href={profileUrl(item.author.username)} className="handle">@{item.author.username}</Link>}
+                    {!system.demo && item.author?.username && <Link href={profileUrl(item.author.username)} className="handle">@{item.author.username}</Link>}
                     {item.is_verified && <VerifiedBadge />}
                   </div>
-                  <p className="preserve">{item.content}</p>
+                  {tag && <span className="chip" data-tag={tag}>{tag}</span>}
+                  <p className="preserve">{parent || tag ? item.content.slice(item.content.indexOf("] ")+2) : item.content}</p>
+                  {!parent && !system.demo && viewer && <details><summary>Reply</summary>
+                    <FeedbackForm systemId={id} parent={item.id} group={category} />
+                  </details>}
                   <div className="feedback-controls">
                     {activity && (viewer
                       ? <UpvoteButton systemId={id} feedbackId={item.id} vote={vote} />
@@ -108,6 +118,7 @@ export default async function SystemPage({ params }: { params: Promise<{ id: str
             })}
           </section>;
         })}
+        {!feedback.length && <p>Be the first to review this system.</p>}
         {system.demo ? <p className="notice">This sample project shows how the feedback board works.</p>
           : viewer ? <FeedbackForm systemId={system.id} />
             : <Link className="button primary" href={next}>Sign in to leave feedback</Link>}

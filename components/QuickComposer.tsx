@@ -7,8 +7,8 @@ import { MotionLink } from "./ui/motion-primitives";
 
 const actions = [
   { label: "Upload Build ZIP", icon: Upload, href: "/post#build-zip" },
-  { label: "Live URL / API", icon: Link2, href: "/post#live-url" },
-  { label: "Paste Schema / SQL", icon: FileCode2, href: "/audit" },
+  { label: "Repo or URL", icon: Link2, href: "/post#live-url" },
+  { label: "Scan SQL or repo", icon: FileCode2, href: "/scanner" },
   { label: "Free-Tier Speedometer", icon: Activity, href: "/billing" },
 ] as const;
 
@@ -19,7 +19,7 @@ export default function QuickComposer({ profile, signedIn }: { profile: Profile 
       <div className="composer-row">
         <BuilderAvatar profile={profile} size={36} />
         <Link className="composer-input" href={postUrl}>
-          Got a system, repo, schema, or architecture to stress-test?
+          What should builders test?
         </Link>
         <Link className="composer-post" href={postUrl} aria-label="Create a post">
           <PenSquare size={15} aria-hidden="true" />

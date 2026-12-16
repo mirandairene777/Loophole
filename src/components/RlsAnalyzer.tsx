@@ -1,4 +1,5 @@
 "use client";
+import ShareReport from "@/components/ShareReport";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { WorkspaceIntent } from "./WorkspaceDialog";
@@ -164,6 +165,8 @@ export default function RlsAnalyzer({ signedIn, onWorkspace }: { signedIn: boole
           <h1 id="rls-title" className="text-xl font-semibold sm:text-2xl">Policy &amp; Schema Audit</h1>
         </div>
         <div className="flex flex-wrap gap-2">
+          {!pending && !error && tables.length > 0 && <ShareReport title="RLS policy review" summary={tables.length + " tables checked. " + findings.length + " findings.\n" + findings.map(f => f.message).join("\n")} />}
+          <button className={button} onClick={() => changeSql("CREATE TABLE public.invoices (id uuid PRIMARY KEY, owner_id uuid, amount numeric);")} type="button">Invoices</button>
           <button className={button} onClick={() => changeSql(example)} type="button">Load example</button>
           <button className={button} onClick={() => onWorkspace({ kind: "history" })} type="button">Workspace history</button>
           <button className="button primary" onClick={() => onWorkspace({ kind: "rls", sql })} type="button" disabled={pending || !sql.trim() || Boolean(error)}>Save to workspace history</button>

@@ -17,8 +17,10 @@ export function stackLabel(tag: string) {
 
 const tools = [
   { href: "/?community=1", label: "Feed", icon: Rss },
-  { href: "/audit", label: "Policy & Schema Audit", icon: ShieldCheck },
+  { href: "/stress", label: "AI Stress-Tester", icon: Bug },
+  { href: "/audit", label: "RLS & Schema Audit", icon: ShieldCheck },
   { href: "/billing", label: "Free-Tier Speedometer", icon: Activity },
+  { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
 ] as const;
 
 type ActiveTool = (typeof tools)[number]["href"];
@@ -30,7 +32,7 @@ function ToolLinks({ active }: { active: ActiveTool }) {
         <Icon size={15} aria-hidden="true" /><span>{label}</span>
       </Link>
     ))}
-    <CliTrigger buttonClassName="rail-link rail-tool-button" trigger={<><Terminal size={15} aria-hidden="true" /><span>CLI &amp; CI Gate</span></>} />
+    <CliTrigger buttonClassName="rail-link rail-tool-button" trigger={<><Terminal size={15} aria-hidden="true" /><span>CLI &amp; CI</span></>} />
   </>;
 }
 
@@ -42,7 +44,6 @@ function FeedLinks({ mySystems }: { mySystems: string }) {
       </Link>
     ))}
     <div className="rail-divider" />
-    <Link className="rail-link" href="/leaderboard" prefetch={false}><Trophy size={15} aria-hidden="true" /><span>Leaderboard</span></Link>
     <Link className="rail-link" href={mySystems} prefetch={false}><UserRound size={15} aria-hidden="true" /><span>My Systems</span></Link>
     <Link className="rail-link" href="/?filter=starred" prefetch={false}><Star size={15} fill="currentColor" aria-hidden="true" /><span>Starred</span></Link>
   </nav>

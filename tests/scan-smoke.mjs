@@ -8,6 +8,16 @@ try {
   page.setDefaultTimeout(30000);
   page.on("pageerror", (e) => console.error(e.message.slice(0, 120)));
   await page.goto(base, { waitUntil: "domcontentloaded" });
+  await page.waitForLoadState("networkidle");
+  await page.keyboard.press("Control+k");
+  const search = page.getByRole("searchbox");
+  await search.fill("Framebook");
+  await page.locator(".post-title").filter({hasText:"Framebook"}).first().waitFor();
+  await page.locator(".post-title").filter({hasText:"Relay · Webhook"}).waitFor({state:"hidden"});
+  await page.locator(".mobile-tools button").filter({hasText:"CLI & CI"}).click();
+  await page.locator("#cli-setup[open]").waitFor();
+  await page.keyboard.press("Escape");
+  await page.goto(base + "/scanner", { waitUntil: "domcontentloaded" });
   const scan = page.locator("#scan");
   const input = scan.locator("textarea");
   for (const name of ["Invoices", "Event Log", "Team Notes"]) {
@@ -15,10 +25,7 @@ try {
     await scan.locator("[aria-live]").waitFor();
     console.log((await scan.locator("[aria-live]").innerText()).slice(0, 90));
   }
-  assert.equal(
-    await page.locator("dialog").filter({ hasText: "CLI & CI setup" }).count(),
-    1,
-  );
+
   assert(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

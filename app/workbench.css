@@ -1,13 +1,6 @@
-body:has(.work) { background:#09090b; color:#fafafa }
-body:has(.work) > .site-header { display:none }
-body:has(.work) > footer { max-width:1024px; color:#a1a1aa }
 .work { --edge:1px solid #27272a; --mint:#10b981; color:#d4d4d8; }
-.work nav,.work nav div,.work .brand,.work .action,.modes,.modes button,.samples,.run,.run span,.work aside {display:flex;align-items:center;gap:10px}
-.work nav,.run {justify-content:space-between}
-.work nav {padding:18px 0;border-bottom:var(--edge);font-size:13px}
-.work nav div,.work aside {gap:26px}
-.work .brand {font-size:20px;font-weight:650;letter-spacing:-.8px;color:white}
-.work nav a:hover,.work .cli:hover,.work aside a:hover {color:#6ee7b7}
+.work .action,.modes,.modes button,.samples,.run,.run span,.work aside {display:flex;align-items:center;gap:10px}
+.run {justify-content:space-between}
 .work .action,.samples button {justify-content:center;border:var(--edge);background:#18181b;border-radius:7px;padding:9px 16px;font-weight:550}
 .work .action:hover,.samples button:hover {border-color:#71717a}
 #scan header {text-align:center;padding:clamp(36px,5vw,68px) 0 34px}
@@ -49,8 +42,6 @@ body:has(.work) > footer { max-width:1024px; color:#a1a1aa }
 #scan th,#scan td {padding:10px;text-align:left;border-bottom:var(--edge);white-space:nowrap}
 #scan td[data-state=EXPOSED_RLS_OFF],#scan td[data-state=LOGIC_GAP] {color:#fda4af}
 @media(max-width:780px){
-.work nav {flex-wrap:wrap}
-.work nav div {order:3;width:100%;justify-content:space-between;gap:4px;font-size:clamp(10px,2.8vw,13px)}
 .modes {gap:0;padding:0;justify-content:space-evenly}
 .modes button {font-size:clamp(11px,3.1vw,14px);gap:5px}
 .editor pre,.editor textarea {padding-left:40px;padding-right:6px;font-size:12px}

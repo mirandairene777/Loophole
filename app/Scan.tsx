@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import ShareReport from "@/components/ShareReport";
 import Script from "next/script";
 import { billingMetrics } from "@/src/lib/billing-predictor";
 import type { AnalysisResult } from "@/src/lib/rls-analyzer";
@@ -275,6 +276,7 @@ export default function Scan({
               Check actual usage
             </a>
           </p>
+          <ShareReport title="Schema review" summary={result.tables.length + " tables checked · " + result.findings.length + " RLS findings. Estimated free-tier runway: " + days + " days at 1,000 inserts/day."} />
           {pro && (
             <>
               <button className="button" disabled={busy} onClick={review}>
@@ -345,7 +347,7 @@ export default function Scan({
               </button>
             </>
           ) : (
-            <a className="button" href="/login?next=/?checkout=pro">
+            <a className="button" href="/login?next=/scanner%23pricing">
               Sign in for Pro
             </a>
           )
