@@ -1,3 +1,5 @@
+import Scan from "./Scan";
+import { price } from "@/lib/pro";
 import RightRail from "@/components/RightRail";
 import { getFeed, getLeaderboard, getViewer } from "@/lib/data";
 import { getFollowingIds } from "@/lib/social";
@@ -15,11 +17,11 @@ export default async function Home({ searchParams }: {
   }
   const viewerRequest = getViewer();
   const [systems, viewer, builders, followingIds] = await Promise.all([
-    getFeed(), viewerRequest, getLeaderboard(),
-    viewerRequest.then((viewer) => viewer?.profile ? getFollowingIds(viewer.profile.id) : []),
+    getFeed().catch(() => []), viewerRequest, getLeaderboard().catch(() => []),
+    viewerRequest.then((viewer) => viewer?.profile ? getFollowingIds(viewer.profile.id) : []).catch(() => []),
   ]);
   return (
-    <HomeWorkspace key={JSON.stringify(query)} systems={systems}
+    <HomeWorkspace scan={<Scan user={viewer?.user.id} price={process.env.PADDLE_CHECKOUT_ENABLED === "true" ? price : undefined} />} key={JSON.stringify(query)} systems={systems}
       viewer={viewer?.profile ?? null} signedIn={Boolean(viewer)} initialQuery={query} followingIds={followingIds}>
       <RightRail builders={builders.slice(0, 5)} />
     </HomeWorkspace>

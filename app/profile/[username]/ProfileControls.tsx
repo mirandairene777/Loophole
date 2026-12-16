@@ -1,5 +1,6 @@
 "use client";
 
+import { displayHandle } from "@/utils/ranks";
 import { useEffect, useId, useOptimistic, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { Award, Building2, Link2, Pencil, Trash2, UserPlus, UsersRound, X } from "lucide-react";
@@ -167,8 +168,8 @@ function FollowMembers({ profileId, direction }: { profileId: string; direction:
           <li key={profile.id}>
             <BuilderAvatar profile={profile} size={34} />
             <div>
-              <strong>{profile.full_name || profile.username || "Builder"}</strong>
-              {profile.username && <Link href={profileUrl(profile.username)} className="handle mono">@{profile.username}</Link>}
+              <strong>{profile.full_name || displayHandle(profile.username)}</strong>
+              {profile.username && <Link href={profileUrl(profile.username)} className="handle mono">@{displayHandle(profile.username)}</Link>}
             </div>
           </li>
         ))}
@@ -257,8 +258,8 @@ export function ProfileControls({ profile, counts, own, signedIn, initialFollowi
       ) : (
         <>
           <div className="builder-names">
-            <h1>{profile.full_name || profile.username}</h1>
-            <p className="mono">@{profile.username}</p>
+            <h1>{profile.full_name || displayHandle(profile.username)}</h1>
+            <p className="mono">@{displayHandle(profile.username)}</p>
           </div>
           {own ? (
             <MotionButton type="button" className="button builder-identity-action" onClick={() => {

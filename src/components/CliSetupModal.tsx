@@ -5,9 +5,12 @@ import { cliCommand, cliWorkflow } from "../lib/cli-setup";
 
 type Snippet = "command" | "workflow";
 
-export default function CliSetupModal({ buttonClassName, trigger = "CLI & CI setup" }: { buttonClassName: string; trigger?: ReactNode }) {
+export function CliTrigger({ buttonClassName, trigger = "CLI & CI setup" }: { buttonClassName: string; trigger?: ReactNode }) {
+  return <button type="button" className={buttonClassName} onClick={() => document.querySelector<HTMLDialogElement>("#cli-setup")?.showModal()}>{trigger}</button>;
+}
+
+export default function CliSetupModal() {
   const id = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
   const command = useRef<HTMLPreElement>(null);
   const workflow = useRef<HTMLPreElement>(null);
   const [status, setStatus] = useState<{ snippet: Snippet; copied: boolean } | null>(null);
@@ -31,8 +34,7 @@ export default function CliSetupModal({ buttonClassName, trigger = "CLI & CI set
 
   return (
     <>
-      <button type="button" className={buttonClassName} onClick={() => dialog.current?.showModal()}>{trigger}</button>
-      <dialog ref={dialog} onClose={() => setStatus(null)} aria-labelledby={id + "-title"}
+      <dialog id="cli-setup" onClose={() => setStatus(null)} aria-labelledby={id + "-title"}
         className="panel tool-dialog">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3">
           <h2 id={id + "-title"} className="text-base font-semibold">CLI &amp; CI setup</h2>

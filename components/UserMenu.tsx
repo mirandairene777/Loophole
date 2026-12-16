@@ -1,5 +1,6 @@
 "use client";
 
+import { displayHandle } from "@/utils/ranks";
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, LogOut, Trophy, UserRound } from "lucide-react";
@@ -49,7 +50,7 @@ export default function UserMenu({ profile, displayName }: {
             transition={{ duration: reduced ? 0 : 0.16, ease: [0.22, 1, 0.36, 1] }}>
             <div className="user-menu-head">
               <strong>{displayName}</strong>
-              {profile?.username && <span className="mono">@{profile.username}</span>}
+              {profile?.username && <span className="mono">@{displayHandle(profile.username)}</span>}
             </div>
             <div className="user-menu-links">
               {profile?.username && (

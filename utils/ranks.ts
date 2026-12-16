@@ -6,5 +6,9 @@ const ranks = [
 
 export function getHunterRank(points: number) {
   return ranks.find((rank) => points >= rank.minimum) ??
-    { minimum: 0, name: "Rookie Tester", color: "rookie" } as const;
+    { minimum: 0, name: "Developer", color: "rookie" } as const;
+}
+
+export function displayHandle(name?: string | null) {
+  return name?.split("@")[0].replace(/[-_][0-9a-f]{5,}$/i, "").replace(/^[a-f0-9-]{16,}$/i, "developer") || "developer";
 }

@@ -1,3 +1,4 @@
+import { displayHandle } from "@/utils/ranks";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
@@ -33,8 +34,8 @@ export default async function LeaderboardPage() {
                     <div className="creator">
                       <BuilderAvatar profile={builder} size={34} />
                       <div>
-                        <strong>{builder.full_name || builder.username || "Member"}</strong>
-                        {builder.username && <Link className="handle" href={profileUrl(builder.username)}>@{builder.username}</Link>}
+                        <strong>{builder.full_name || displayHandle(builder.username)}</strong>
+                        {builder.username && <Link className="handle" href={profileUrl(builder.username)}>@{displayHandle(builder.username)}</Link>}
                       </div>
                     </div>
                   </th>

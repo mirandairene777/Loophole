@@ -1,3 +1,4 @@
+import { displayHandle } from "@/utils/ranks";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -22,12 +23,12 @@ export function Creator({ system }: { system: System }) {
     <BuilderAvatar profile={creator} />
     <div className="creator-copy">
       <div className="creator-line">
-        <strong>{creator?.full_name || creator?.username || "Member"}</strong>
+        <strong>{creator?.full_name || displayHandle(creator?.username)}</strong>
         {creator && <HunterBadge points={creator.loophole_points} />}
         <span className="post-time mono" suppressHydrationWarning>· {timeAgo(system.created_at)}</span>
       </div>
       <div className="creator-sub">
-        {creator?.username && <Link className="handle mono" href={profileUrl(creator.username)}>@{creator.username}</Link>}
+        {creator?.username && <Link className="handle mono" href={profileUrl(creator.username)}>@{displayHandle(creator.username)}</Link>}
         {creator && <span className="role">{creator.role_tag}</span>}
       </div>
     </div>

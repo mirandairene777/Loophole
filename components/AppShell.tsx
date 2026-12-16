@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Activity, Bug, GraduationCap, Handshake, Rss, ShieldCheck, Star, Terminal, Trophy, UserRound, UsersRound } from "lucide-react";
-import CliSetupModal from "@/src/components/CliSetupModal";
+import CliSetupModal, { CliTrigger } from "@/src/components/CliSetupModal";
 
 export const feedCategories = [
   { id: "all", label: "All", icon: Rss },
@@ -30,7 +30,7 @@ function ToolLinks({ active }: { active: ActiveTool }) {
         <Icon size={15} aria-hidden="true" /><span>{label}</span>
       </Link>
     ))}
-    <CliSetupModal buttonClassName="rail-link rail-tool-button" trigger={<><Terminal size={15} aria-hidden="true" /><span>CLI &amp; CI Gate</span></>} />
+    <CliTrigger buttonClassName="rail-link rail-tool-button" trigger={<><Terminal size={15} aria-hidden="true" /><span>CLI &amp; CI Gate</span></>} />
   </>;
 }
 
@@ -78,5 +78,6 @@ export default function AppShell({ active, sidebar, rightRail, mySystems = "/log
       {children}
       {rightRail && <aside className="right-rail w-80" aria-label="Community highlights">{rightRail}</aside>}
     </div>
+    <CliSetupModal />
   </main>;
 }

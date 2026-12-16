@@ -51,9 +51,10 @@ function feedUrl(filters: Filters) {
   return params.size ? "/?" + params.toString() : "/";
 }
 
-export default function HomeWorkspace({ systems, viewer, signedIn, initialQuery, followingIds, children }: {
+export default function HomeWorkspace({ systems, viewer, signedIn, initialQuery, followingIds, scan, children }: {
   systems: System[];
   viewer: Profile | null;
+  scan: React.ReactNode;
   signedIn: boolean;
   initialQuery: FeedQuery;
   followingIds: string[];
@@ -215,7 +216,8 @@ export default function HomeWorkspace({ systems, viewer, signedIn, initialQuery,
         </div>
       </>}>
       <section className="center-feed flex-1 max-w-3xl" aria-labelledby="showcase-title">
-        <h1 id="showcase-title" className="sr-only">System Showcase</h1>
+        {scan}
+        <h2 id="showcase-title" className="sr-only">System Showcase</h2>
         <QuickComposer profile={viewer} signedIn={signedIn} />
 
         <div className="feed-tabs-row">
@@ -273,6 +275,7 @@ export default function HomeWorkspace({ systems, viewer, signedIn, initialQuery,
             ))
             : (
               <div className="panel empty">
+                <a className="button" href="#scan">Try an example audit</a>
                 {filters.filter === "following" && !followedBuilders.size ? (
                   <>
                     <strong>{signedIn ? "You aren’t following any builders yet." : "Sign in to see your Following feed."}</strong>

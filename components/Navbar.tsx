@@ -1,3 +1,4 @@
+import { displayHandle } from "@/utils/ranks";
 import Link from "next/link";
 import { Aperture, Plus } from "lucide-react";
 import { getNotifications, getViewer } from "@/lib/data";
@@ -10,7 +11,7 @@ import { MotionLink, MotionPoints } from "./ui/motion-primitives";
 
 export default async function Navbar() {
   const [viewer, notifications] = await Promise.all([getViewer(), getNotifications()]);
-  const displayName = viewer?.profile?.full_name || viewer?.profile?.username || viewer?.user.email || "Member";
+  const displayName = viewer?.profile?.full_name || displayHandle(viewer?.profile?.username);
 
   return (
     <header className="site-header">
