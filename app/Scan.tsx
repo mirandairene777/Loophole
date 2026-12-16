@@ -98,6 +98,7 @@ export default function Scan({
     setReport(undefined);
     setError("");
   }
+  const [interactive, setInteractive] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [report, setReport] = useState<{
@@ -109,6 +110,7 @@ export default function Scan({
   const [key, setKey] = useState("");
   const [ready, setReady] = useState(false);
   useEffect(() => {
+    setInteractive(true);
     if (user)
       fetch("/api/pro")
         .then((r) => r.json())
@@ -198,7 +200,7 @@ export default function Scan({
         <h1>Who can read your rows?</h1>
         <p>Find gaps in Supabase row-level security and estimate when you’ll outgrow the free tier.</p>
       </header>
-      <div className="bench">
+      <fieldset className="bench min-w-0" disabled={!interactive} aria-busy={!interactive || busy}>
         <div className="modes">
           <button disabled={busy} aria-pressed={!repo} onClick={() => switchMode(false)}><CodeXml size={17}/>Paste SQL / Migration</button>
           <button disabled={busy} aria-pressed={repo} onClick={() => switchMode(true)}><GitBranch size={16}/>GitHub Repo URL</button>
@@ -219,10 +221,10 @@ export default function Scan({
         <div className="run"><span><LockKeyhole size={14}/> Local scan · No signup required</span>
           <button className="action green" disabled={busy || !(repo ? url : input).trim()}
             onClick={() => run(repo ? undefined : examples.find(x => x[2] === input)?.[2])}>
-            {busy ? "Checking…" : "Scan Schema Free"} <ArrowRight size={17}/>
+            {!interactive ? "Opening scanner…" : busy ? "Checking…" : "Scan Schema Free"} <ArrowRight size={17}/>
           </button>
         </div>
-      </div>
+      </fieldset>
       {error && (
         <p role="alert" className="text-amber-300">
           {error}
