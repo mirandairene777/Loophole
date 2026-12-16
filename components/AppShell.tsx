@@ -44,7 +44,7 @@ function FeedLinks({ mySystems }: { mySystems: string }) {
       </Link>
     ))}
     <div className="rail-divider" />
-    <Link className="rail-link" href={mySystems}><UserRound size={15} aria-hidden="true" /><span>My Systems</span></Link>
+    <Link prefetch={true} className="rail-link" href={mySystems}><UserRound size={15} aria-hidden="true" /><span>My Systems</span></Link>
     <Link className="rail-link" href="/?filter=starred"><Star size={15} fill="currentColor" aria-hidden="true" /><span>Starred</span></Link>
   </nav>
     <div className="rail-tech">

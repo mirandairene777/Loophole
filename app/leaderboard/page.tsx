@@ -40,7 +40,7 @@ export default async function LeaderboardPage() {
                       <BuilderAvatar profile={builder} size={34} />
                       <div>
                         <strong>{builder.full_name || displayHandle(builder.username)}</strong>
-                        {(ranked?.length ?? 0) > 0 && builder.username && <Link className="handle" href={profileUrl(builder.username)}>@{displayHandle(builder.username)}</Link>}
+                        {(ranked?.length ?? 0) > 0 && builder.username && <Link prefetch={true} className="handle" href={profileUrl(builder.username)}>@{displayHandle(builder.username)}</Link>}
                       </div>
                     </div>
                   </th>

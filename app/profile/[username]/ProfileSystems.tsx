@@ -2,107 +2,47 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Bug, FolderGit2, Plus, Star } from "lucide-react";
+import { ArrowUpRight, Bug, Plus } from "lucide-react";
 import StarButton from "@/components/StarButton";
-import { staticArchitecture } from "@/lib/readiness";
-import { isLoophole, type System } from "@/lib/systems";
-import { timeAgo } from "@/lib/time";
+import { Badge } from "@/components/ui/badge";
+import { httpsUrl, isLoophole, type System } from "@/lib/systems";
 import { SystemManagement } from "./ProfileControls";
 
-const techColors: Record<string, string> = {
-  typescript: "#3178c6", javascript: "#f1e05a", python: "#3572a5", php: "#777bb4",
-  react: "#61dafb", "next.js": "#a6aab2", supabase: "#3ecf8e", laravel: "#ff2d20",
-  unity: "#a4a4a4", postgresql: "#336791", rust: "#dea584", go: "#00add8",
-  java: "#b07219", "c#": "#178600", html: "#e34c26", css: "#663399",
-};
-
-function primaryTech(system: System) {
-  return system.tech_stack.find((tag) => ["typescript", "javascript", "python", "php", "rust", "go", "java", "c#"]
-    .includes(tag.trim().toLowerCase())) ?? system.tech_stack[0];
-}
-
-function SystemFacts({ system, showStars }: { system: System; showStars?: boolean }) {
-  const tech = primaryTech(system);
-  const loopholes = system.loophole_count ?? system.feedback?.filter(({ category }) => isLoophole(category)).length ?? 0;
-  return (
-    <div className="builder-system-facts">
-      {tech && <span><i style={{ backgroundColor: techColors[tech.trim().toLowerCase()] ?? "#8b949e" }} />{tech}</span>}
-      {showStars && <span title="Stars"><Star size={14} aria-hidden="true" />{system.star_count ?? 0}<span className="sr-only"> stars</span></span>}
-      <span title="Loopholes"><Bug size={14} aria-hidden="true" />{loopholes}<span className="sr-only"> loopholes</span></span>
-      {!showStars && <time dateTime={system.updated_at ?? system.created_at} suppressHydrationWarning>
-        {system.updated_at ? "Updated" : "Posted"} {timeAgo(system.updated_at ?? system.created_at)}
-      </time>}
-    </div>
-  );
-}
-
-function SystemTitle({ system }: { system: System }) {
-  return (
-    <div className="builder-system-title">
-      <h3><Link href={"/system/" + system.id}>{system.title}</Link></h3>
-      <span className="chip">{system.is_private ? "Private" : "Public"}</span>
-      {system.collab_open && <span className="chip collab">Collab Open</span>}
-      {system.architecture_type === staticArchitecture && <span className="chip">Frontend Only</span>}
-    </div>
-  );
-}
-
-export function PinnedSystems({ systems }: { systems: System[] }) {
-  return (
-    <section aria-labelledby="pinned-systems-heading">
-      <div className="builder-section-heading">
-        <FolderGit2 size={18} aria-hidden="true" />
-        <h2 id="pinned-systems-heading">Pinned systems</h2>
-      </div>
-      {systems.length ? (
-        <div className="builder-pins">
-          {systems.map((system) => (
-            <article key={system.id}>
-              <SystemTitle system={system} />
-              <p>{system.tagline || system.description}</p>
-              <SystemFacts system={system} showStars />
-            </article>
-          ))}
-        </div>
-      ) : <p className="builder-empty">No systems posted yet.</p>}
-    </section>
-  );
-}
-
-export default function ProfileSystems({ systems, own = false, signedIn, starred = false }: {
-  systems: System[]; own?: boolean; signedIn: boolean; starred?: boolean;
+export default function ProfileSystems({systems,signedIn,own=false,starred=false,pinned=false}:{
+  systems:System[];signedIn:boolean;own?:boolean;starred?:boolean;pinned?:boolean;
 }) {
-  const [search, setSearch] = useState("");
-  const term = search.trim().toLowerCase();
-  const visible = systems.filter(({ title, tagline, description, tech_stack }) =>
-    [title, tagline, description, ...tech_stack].some((value) => value.toLowerCase().includes(term)));
-
-  return (
-    <section id={own ? "your-systems" : undefined} aria-label={starred ? "Starred systems" : "Systems"}>
-      <div className="builder-system-tools">
-        <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
-          aria-label="Find a system" placeholder="Find a system..." />
-        {own && <Link className="button primary" href="/post"><Plus size={16} aria-hidden="true" /> New</Link>}
-      </div>
-      {visible.length ? (
-        <ul className="builder-system-list">
-          {visible.map((system) => (
-            <li key={system.id}>
-              <div className="builder-system-copy">
-                <SystemTitle system={system} />
-                <p>{system.tagline || system.description}</p>
-                <SystemFacts system={system} />
-              </div>
-              <div className="builder-system-actions">
-                <StarButton system={system} signedIn={signedIn} />
-                {own && <SystemManagement system={system} />}
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : <p className="builder-empty" role="status">
-        {term ? "No systems match your search." : starred ? "No starred systems yet." : "No systems posted yet."}
-      </p>}
-    </section>
-  );
+  const [search,setSearch]=useState("");
+  const term=search.trim().toLowerCase();
+  const visible=term ? systems.filter(s=>[s.title,s.tagline,s.description,...s.tech_stack].join(" ").toLowerCase().includes(term)) : systems;
+  return <section id={own ? "your-systems" : undefined} aria-label={pinned?"Pinned systems":starred?"Starred systems":"Systems"}>
+    {!pinned && <div className="builder-system-tools">
+      <input type="search" value={search} onChange={e=>setSearch(e.target.value)} aria-label="Find a system" placeholder="Find a system or stack…"/>
+      {own && <Link prefetch={false} className="button primary" href="/post"><Plus size={15}/>New</Link>}
+    </div>}
+    <div className="profile-projects">
+      {visible.map(s=>{
+        const link="/system/"+s.id;
+        const demo=s.demo?s.live_demo_url:httpsUrl(s.live_demo_url);
+        const catches=s.loophole_count ?? s.feedback?.filter(f=>isLoophole(f.category)).length ?? 0;
+        return <article key={s.id}>
+          <div className="chips">
+            <Badge>{s.is_private?"Unlisted":"Public"}</Badge>
+            {s.collab_open && <span className="status-pill open">Collab Open</span>}
+            <span className="score-chip">{s.readiness_score == null ? "AI · Unscored" : "AI readiness · "+s.readiness_score+"/100"}</span>
+          </div>
+          <h3><Link prefetch={false} href={link}>{s.title}</Link></h3>
+          <p>{s.tagline || s.description}</p>
+          <div className="chips">{s.tech_stack.map(t=><span className="tech-pill" key={t}>#{t.toLowerCase().replace(/[^a-z0-9]/g,"")}</span>)}</div>
+          <footer>
+            <StarButton system={s} signedIn={signedIn}/>
+            <Link prefetch={false} href={link+"#feedback-board"} aria-label={catches+" loopholes"}><Bug size={15}/>{catches}</Link>
+            {demo && <a href={demo} rel="noopener noreferrer" target="_blank">{demo.startsWith("https://github.com/")?"Repo":"Live demo"}<ArrowUpRight size={14}/></a>}
+            <Link className="button" prefetch={false} href={link}>Inspect →</Link>
+          </footer>
+          {own && <SystemManagement system={s}/>}
+        </article>;
+      })}
+    </div>
+    {!visible.length && <p className="builder-empty" role="status">{term?"No systems match your search.":starred?"No starred systems yet.":pinned?"No public systems yet.":"No systems posted yet."}</p>}
+  </section>;
 }

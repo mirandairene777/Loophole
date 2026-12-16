@@ -3,7 +3,7 @@
 import { displayHandle } from "@/utils/ranks";
 import { useEffect, useId, useOptimistic, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { Award, Building2, Link2, Pencil, Trash2, UserPlus, UsersRound, X } from "lucide-react";
+import { Building2, Link2, Pencil, Trash2, UserPlus, X } from "lucide-react";
 import { motion } from "motion/react";
 import BuilderAvatar from "@/components/BuilderAvatar";
 import HunterBadge from "@/components/HunterBadge";
@@ -169,7 +169,7 @@ function FollowMembers({ profileId, direction }: { profileId: string; direction:
             <BuilderAvatar profile={profile} size={34} />
             <div>
               <strong>{profile.full_name || displayHandle(profile.username)}</strong>
-              {profile.username && <Link href={profileUrl(profile.username)} className="handle mono">@{displayHandle(profile.username)}</Link>}
+              {profile.username && <Link prefetch={true} href={profileUrl(profile.username)} className="handle mono">@{displayHandle(profile.username)}</Link>}
             </div>
           </li>
         ))}
@@ -184,9 +184,10 @@ function FollowMembers({ profileId, direction }: { profileId: string; direction:
   );
 }
 
-export function ProfileControls({ profile, counts, own, signedIn, initialFollowing, demo }: {
+export function ProfileControls({ profile, counts, own, signedIn, initialFollowing, demo, systemCount }: {
   profile: Profile;
   counts: FollowCounts;
+  systemCount: number;
   own: boolean;
   signedIn: boolean;
   initialFollowing: boolean;
@@ -221,10 +222,10 @@ export function ProfileControls({ profile, counts, own, signedIn, initialFollowi
   }
 
   return (
-    <aside className="builder-identity w-full md:w-[296px] shrink-0" aria-label="Builder identity">
+    <aside className="builder-identity" aria-label="Builder identity">
       <div className="builder-portrait">
-        <BuilderAvatar profile={editing ? { ...profile, avatar_url: avatarKey(preset) } : profile} size={296} />
-        <div className="builder-rank"><HunterBadge points={profile.loophole_points} /></div>
+        <BuilderAvatar profile={editing ? { ...profile, avatar_url: avatarKey(preset) } : profile} size={108} />
+
       </div>
       {editing ? (
         <form className="fields builder-edit" onSubmit={(event) => {
@@ -258,7 +259,7 @@ export function ProfileControls({ profile, counts, own, signedIn, initialFollowi
       ) : (
         <>
           <div className="builder-names">
-            <h1>{profile.full_name || displayHandle(profile.username)}</h1>
+            <div className="identity-title"><h1>{profile.full_name || displayHandle(profile.username)}</h1><HunterBadge points={profile.loophole_points} /></div>
             <p className="mono">@{displayHandle(profile.username)}</p>
           </div>
           {own ? (
@@ -281,21 +282,22 @@ export function ProfileControls({ profile, counts, own, signedIn, initialFollowi
         </>
       )}
       <div className="social-actions profile-controls">
-        <UsersRound size={15} aria-hidden="true" />
+
         <button type="button" className="social-count" onClick={() => setModal("followers")} aria-haspopup="dialog">
-          <strong>{followers}</strong> followers
+          <strong>{followers}</strong> Followers
         </button>
-        <span aria-hidden="true">·</span>
+
         <button type="button" className="social-count" onClick={() => setModal("following")} aria-haspopup="dialog">
-          <strong>{counts.following}</strong> following
+          <strong>{counts.following}</strong> Following
         </button>
+        <span className="social-count"><strong>{systemCount}</strong> {systemCount === 1 ? "System" : "Systems"}</span>
+        <span className="social-count"><strong>{profile.loophole_points}</strong> Reputation pts</span>
       </div>
       {!editing && <ul className="builder-metadata">
         <li><Building2 size={16} aria-hidden="true" />{profile.role_tag}</li>
         {website && <li><Link2 size={16} aria-hidden="true" /><a href={website} target="_blank" rel="noopener noreferrer">
           {website.replace(/^https:\/\//, "").replace(/\/$/, "")}
         </a></li>}
-        <li><Award size={16} aria-hidden="true" /><HunterBadge points={profile.loophole_points} />{profile.loophole_points} pts</li>
       </ul>}
       {error && <p role="alert" className="error">{error}</p>}
       <SpringModal open={direction !== null} onClose={() => setModal(null)} labelledBy={listId}>

@@ -44,8 +44,13 @@ export function isLoophole(category: string) {
   return loopholeCategories.some((value) => value === category);
 }
 
+// Signup appends the 32 hex digits of the account UUID. Guest suffixes distinguish accounts.
+export function cleanHandle(username: string) {
+  return /^guest_/i.test(username) ? username : username.replace(/_[a-f0-9]{32}$/i, "");
+}
+
 export function profileUrl(username: string) {
-  return "/profile/" + encodeURIComponent(username);
+  return "/profile/" + encodeURIComponent(cleanHandle(username));
 }
 
 import type { ArchitectureType } from "./readiness";

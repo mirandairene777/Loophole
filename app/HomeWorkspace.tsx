@@ -183,7 +183,7 @@ export default function HomeWorkspace({ systems, viewer, signedIn, initialQuery,
             })}
           </LayoutGroup>
           <div className="rail-divider" />
-          <Link className="rail-link" href={mySystems} prefetch={false}>
+          <Link prefetch={true} className="rail-link" href={mySystems}>
             <UserRound size={15} aria-hidden="true" /><span>My Systems</span>
           </Link>
           <Link {...starredLink} className={"rail-link" + (filters.filter === "starred" ? " is-active" : "")}

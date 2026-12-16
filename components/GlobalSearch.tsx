@@ -48,7 +48,7 @@ export default function GlobalSearch() {
       {index && !systems.length && !builders.length && !stacks.length && <p>No matches. Press Enter to search the full feed.</p>}
       <div className="chips">{stacks.map(t=><Link key={t} className="chip" href={"/?tech="+encodeURIComponent(t)} onClick={close}>#{t}</Link>)}</div>
       {systems.map(s=><Link key={s.id} prefetch={false} href={"/system/"+s.id} onClick={close}>{s.title}<small>{s.creator}</small></Link>)}
-      {builders.map(b=><Link key={b.username} prefetch={false} href={profileUrl(b.username)} onClick={close}>@{b.username}<small>{b.full_name}</small></Link>)}
+      {builders.map(b=><Link prefetch={true} key={b.username} href={profileUrl(b.username)} onClick={close}>@{b.username}<small>{b.full_name}</small></Link>)}
     </dialog>
   </>;
 }

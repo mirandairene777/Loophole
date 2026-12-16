@@ -2,7 +2,8 @@
 
 import { displayHandle } from "@/utils/ranks";
 import { useActionState, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "./PendingLink";
+import { useRouter } from "next/navigation";
 import { ChevronDown, LogOut, Trophy, UserRound } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { profileUrl, type Profile } from "@/lib/systems";
@@ -14,6 +15,11 @@ export default function UserMenu({ profile, displayName }: {
   profile: Profile | null;
   displayName: string;
 }) {
+  const router = useRouter();
+  const username = profile?.username;
+  useEffect(() => {
+    if (username) router.prefetch(profileUrl(username));
+  }, [router, username]);
   const [open, setOpen] = useState(false);
   const [signOutError, signOutAction, signingOut] = useActionState(signOut, "");
   const wrap = useRef<HTMLDivElement>(null);
@@ -54,7 +60,7 @@ export default function UserMenu({ profile, displayName }: {
             </div>
             <div className="user-menu-links">
               {profile?.username && (
-                <Link href={profileUrl(profile.username)} role="menuitem" onClick={() => setOpen(false)}>
+                <Link prefetch={true} href={profileUrl(profile.username)} role="menuitem" onClick={() => setOpen(false)}>
                   <UserRound size={15} aria-hidden="true" />Profile
                 </Link>
               )}

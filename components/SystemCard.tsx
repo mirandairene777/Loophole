@@ -33,7 +33,7 @@ export function Creator({ system }: { system: System }) {
       </div>
       <div className="creator-sub">
         {system.demo && <><Badge>Sample</Badge><span className="mono">@{creator?.username}</span></>}
-        {!system.demo && creator?.username && <Link className="handle mono" href={profileUrl(creator.username)}>@{displayHandle(creator.username)}</Link>}
+        {!system.demo && creator?.username && <Link prefetch={true} className="handle mono" href={profileUrl(creator.username)}>@{displayHandle(creator.username)}</Link>}
         {creator && <span className="role">{creator.role_tag}</span>}
       </div>
     </div>

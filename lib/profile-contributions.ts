@@ -1,19 +1,16 @@
 import { createClient } from "@/utils/supabase/server";
 import { demos } from "./demo";
-import type { System } from "./systems";
+
 
 export const dayMs = 86_400_000;
 
 export function contributionWindow(now = new Date()) {
   const end = new Date(now.toISOString().slice(0, 10));
-  const start = new Date(end);
-  start.setUTCFullYear(start.getUTCFullYear() - 1);
-  if (start.getUTCMonth() !== end.getUTCMonth()) start.setUTCDate(0);
-  start.setUTCDate(start.getUTCDate() + 1);
+  const start = new Date(end.getTime() - 364 * dayMs);
   return { start, end };
 }
 
-export async function getContributions(profileId: string, systems: System[], demo: boolean, own: boolean, start: Date, end: Date) {
+export async function getContributions(profileId: string, demo: boolean, own: boolean, start: Date, end: Date) {
   const counts: Record<string, number> = {};
   const from = start.toISOString();
   const until = new Date(end.getTime() + dayMs).toISOString();
@@ -27,7 +24,7 @@ export async function getContributions(profileId: string, systems: System[], dem
     counts[day] = (counts[day] ?? 0) + 1;
   }
 
-  systems.forEach(({ created_at }) => add(created_at));
+
   if (demo) {
     demos.flatMap(({ feedback }) => feedback ?? []).filter(({ user_id }) => user_id === profileId)
       .forEach(({ created_at }) => add(created_at));
@@ -54,6 +51,7 @@ export async function getContributions(profileId: string, systems: System[], dem
       }
       if (!data.length) return true;
       data.forEach(({ created_at }) => add(created_at));
+      if (data.length < 250) return true;
       offset += data.length;
     }
   }

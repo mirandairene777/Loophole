@@ -41,7 +41,7 @@ export function CollabInbox({ systemId, requests }: { systemId: string; requests
                 <BuilderAvatar profile={sender} size={34} />
                 <div>
                   <strong>{sender?.full_name || sender?.username || "Member"}</strong>
-                  {sender?.username && <Link href={profileUrl(sender.username)} className="handle">@{sender.username}</Link>}
+                  {sender?.username && <Link prefetch={true} href={profileUrl(sender.username)} className="handle">@{sender.username}</Link>}
                 </div>
               </div>
               <div className="chips"><span className="chip">{request.role_offered}</span><Status status={request.status} /></div>

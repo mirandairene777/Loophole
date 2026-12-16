@@ -94,7 +94,7 @@ export default async function SystemPage({ params }: { params: Promise<{ id: str
                 <article key={item.id} id={"feedback-" + item.id} className={parent ? "feedback-entry reply" : "feedback-entry"}>
                   <div className="creator"><BuilderAvatar profile={item.author} size={27} />
                     <strong>{item.author?.full_name || item.author?.username || "Member"}</strong>
-                    {!system.demo && item.author?.username && <Link href={profileUrl(item.author.username)} className="handle">@{item.author.username}</Link>}
+                    {!system.demo && item.author?.username && <Link prefetch={true} href={profileUrl(item.author.username)} className="handle">@{item.author.username}</Link>}
                     {item.is_verified && <VerifiedBadge />}
                   </div>
                   {tag && <span className="chip" data-tag={tag}>{tag}</span>}

@@ -3,7 +3,7 @@ import { isConfigured } from "@/utils/supabase/config";
 import { createClient } from "@/utils/supabase/server";
 import { demos } from "./demo";
 import { isReadinessScore, missingAuditProvenanceMigration, missingReadinessMigration } from "./readiness";
-import { isLoophole, loopholeCategories, type Profile, type System } from "./systems";
+import { cleanHandle, loopholeCategories, type Profile, type System } from "./systems";
 import type { CollabRequest, VoteSummary } from "./collaboration";
 import { boundedText, isRecord, severities } from "./ai";
 
@@ -95,6 +95,7 @@ async function selectSystemCards({ userId, starredBy, publicOnly }: {
     if (!error) {
       if ((!userId && !starredBy) || !result.data.length) return { data: [...rows, ...result.data], error: null };
       rows.push(...result.data);
+      if (result.data.length < 200) return {data:rows,error:null};
       continue;
     }
     if (withStars && /system_stars/.test(error.message) && ["PGRST200", "PGRST205", "42P01"].includes(error.code)) {
@@ -192,11 +193,20 @@ export async function getNotifications() {
 }
 
 export async function getBuilder(username: string) {
+  username = username.replace(/^@/, "");
   if (isConfigured) {
     const client = await createClient();
-    const { data, error } = await client.from("profiles").select(profileDetails).eq("username", username).maybeSingle<Profile>();
+    const handle = cleanHandle(username);
+    const query = client.from("profiles").select(profileDetails);
+    // Only interpolate signup-safe characters into the PostgREST filter.
+    const lookup = /^[a-z0-9_]{1,24}$/i.test(handle)
+      ? query.or("username.eq." + handle + ",username.like." + handle.replaceAll("_", "\\_") + "\\_" + "_".repeat(32))
+      : query.eq("username", username);
+    const { data, error } = await lookup.order("username").returns<Profile[]>();
     if (error) throw new Error("Could not load this builder.", { cause: error });
-    if (data) return { profile: data, demo: false };
+    const matches = data.filter(p => p.username && cleanHandle(p.username) === handle);
+    const profile = matches.find(p => p.username === username) ?? matches.find(p => p.username === handle) ?? matches[0];
+    if (profile) return { profile, demo: false, canonical: matches.length === 1 ? handle : profile.username! };
   }
   const demo = demos.find(({ creator }) => creator?.username === username)?.creator;
   return demo ? { profile: demo, demo: true } : null;
@@ -217,16 +227,16 @@ export async function getBuilderStarredSystems(builder: { profile: Profile; demo
   return data.map(withCardStats);
 }
 
-type BuilderLoophole = {
+export type BuilderLoophole = {
   id: string; category: string; content: string; is_verified: boolean; created_at: string;
   system: { id: string; title: string };
 };
 
-export async function getBuilderLoopholes(builder: { profile: Profile; demo: boolean }): Promise<BuilderLoophole[]> {
+export async function getBuilderReviews(builder: { profile: Profile; demo: boolean }): Promise<BuilderLoophole[]> {
   const id = builder.profile.id;
   if (builder.demo) {
     return demos.flatMap((system) => (system.feedback ?? [])
-      .filter((item) => item.user_id === id && system.user_id !== id && isLoophole(item.category))
+      .filter((item) => item.user_id === id && system.user_id !== id)
       .map((item) => ({ ...item, system: { id: system.id, title: system.title } })));
   }
   const client = await createClient();
@@ -237,7 +247,6 @@ export async function getBuilderLoopholes(builder: { profile: Profile; demo: boo
     .eq("user_id", id)
     .eq("system.is_private", false)
     .neq("system.user_id", id)
-    .in("category", loopholeCategories)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .range(rows.length, rows.length + 199)
@@ -245,6 +254,7 @@ export async function getBuilderLoopholes(builder: { profile: Profile; demo: boo
     if (error) throw new Error("Could not load this builder’s loopholes.", { cause: error });
     if (!data.length) return rows;
     rows.push(...data);
+    if (data.length < 200) return rows;
   }
 }
 

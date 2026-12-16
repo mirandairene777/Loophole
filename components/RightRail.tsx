@@ -32,7 +32,7 @@ export default function RightRail({ builders }: { builders: LeaderboardEntry[] }
                 <BuilderAvatar profile={builder} size={26} />
                 <div className="hunter-name">
                   {builder.username
-                    ? <Link href={profileUrl(builder.username)}>@{displayHandle(builder.username)}</Link>
+                    ? <Link prefetch={true} href={profileUrl(builder.username)}>@{displayHandle(builder.username)}</Link>
                     : <span>{builder.full_name || "Member"}</span>}
                   <HunterBadge points={builder.loophole_points} />
                 </div>
